@@ -841,10 +841,12 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - User agents: macOS, Windows and iPhone, the same strings as Task 10. `userAgentData` is stubbed to `undefined`.
     - Each case expects a response status of 200 (404 for `/no-such-page`).
     - Each case collects `console` errors, `pageerror` events and `requestfailed` events, plus responses with status
-      ≥ 400. It fails on any of them, with one exception: on `/no-such-page`, Chromium logs a console error for the main
-      document's own 404 ("Failed to load resource … 404" whose `location().url` is the page URL). That entry is
-      excluded. Every other entry still fails the test: script errors, failed or 4xx/5xx subresources, and any other
-      console error.
+      ≥ 400. It fails on any of them, with one exception, on `/no-such-page` only, made of two entries for the same
+      event: the main-frame navigation response (`response.request().isNavigationRequest()`, frame is
+      `page.mainFrame()`, URL is the page URL, status 404) and Chromium's matching console error ("Failed to load
+      resource … 404" whose `location().url` is the page URL). Both are excluded. The status is still asserted on the
+      `page.goto` response. Every other entry still fails the test: script errors, failed or 4xx/5xx subresources (for
+      example a missing image on the 404 page), and any other console error.
     - Each case sets `open` on every `<details>` (`no horizontal scroll with every details open`, AC7), then asserts
       `document.documentElement.scrollWidth <= window.innerWidth`.
     - That is 60 cases, generated in a loop, each with its own title. `reducedMotion: "reduce"`.
