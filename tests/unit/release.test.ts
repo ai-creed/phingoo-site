@@ -9,6 +9,8 @@ import {
 
 interface FixtureAsset {
 	name: string;
+	state?: string;
+	size?: number;
 	browser_download_url: string;
 }
 interface Fixture {
@@ -33,6 +35,20 @@ function without(...names: string[]): Fixture {
 	return {
 		...fixture,
 		assets: fixture.assets.filter((asset) => !names.includes(asset.name)),
+	};
+}
+
+// GitHub leaves a failed upload behind as an asset with its name and URL but
+// state "starter" and size 0.
+function withAsset(
+	name: string,
+	change: (asset: FixtureAsset) => FixtureAsset,
+): Fixture {
+	return {
+		...fixture,
+		assets: fixture.assets.map((asset) =>
+			asset.name === name ? change(asset) : asset,
+		),
 	};
 }
 
@@ -140,6 +156,54 @@ describe("parseRelease", () => {
 		for (const name of Object.values(REQUIRED)) {
 			expect(error.message).toContain(name);
 		}
+	});
+
+	test("fixture keeps each asset's upload state", () => {
+		for (const asset of fixture.assets) {
+			expect(asset.state).toBe("uploaded");
+			expect(asset.size).toBeGreaterThan(0);
+		}
+	});
+
+	for (const [key, name] of Object.entries(REQUIRED)) {
+		test(`fails naming the incomplete ${key} upload`, () => {
+			const error = parseError(
+				withAsset(name, (asset) => ({ ...asset, state: "starter", size: 0 })),
+			);
+			expect(error).toBeInstanceOf(ReleaseError);
+			expect(error.message).toContain(`${name} (${key}, state starter)`);
+			for (const other of Object.values(REQUIRED).filter((n) => n !== name)) {
+				expect(error.message).not.toContain(other);
+			}
+		});
+	}
+
+	test("treats an asset without an upload state as incomplete", () => {
+		const name = REQUIRED["windows-arm64"];
+		const error = parseError(
+			withAsset(name, ({ name, browser_download_url }) => ({
+				name,
+				browser_download_url,
+			})),
+		);
+		expect(error.message).toContain(`${name} (windows-arm64, state unknown)`);
+	});
+
+	test("names missing and incomplete assets together", () => {
+		const mac = REQUIRED.mac;
+		const arm = REQUIRED["windows-arm64"];
+		const json = withAsset(arm, (asset) => ({
+			...asset,
+			state: "starter",
+			size: 0,
+		}));
+		const error = parseError({
+			...json,
+			assets: json.assets.filter((asset) => asset.name !== mac),
+		});
+		expect(error.message).toContain(`missing: ${mac} (mac)`);
+		expect(error.message).toContain(`${arm} (windows-arm64, state starter)`);
+		expect(error.message).not.toContain(REQUIRED["windows-x64"]);
 	});
 });
 

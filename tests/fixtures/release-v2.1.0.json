@@ -5,42 +5,62 @@
 	"assets": [
 		{
 			"name": "latest-mac.yml",
+			"state": "uploaded",
+			"size": 825,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/latest-mac.yml"
 		},
 		{
 			"name": "latest.yml",
+			"state": "uploaded",
+			"size": 351,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/latest.yml"
 		},
 		{
 			"name": "phingoo-2.1.0-arm64-mac.zip",
+			"state": "uploaded",
+			"size": 155278145,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/phingoo-2.1.0-arm64-mac.zip"
 		},
 		{
 			"name": "phingoo-2.1.0-arm64-win.zip",
+			"state": "uploaded",
+			"size": 177264669,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/phingoo-2.1.0-arm64-win.zip"
 		},
 		{
 			"name": "phingoo-2.1.0-arm64.dmg",
+			"state": "uploaded",
+			"size": 156238325,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/phingoo-2.1.0-arm64.dmg"
 		},
 		{
 			"name": "phingoo-2.1.0-universal-mac.zip",
+			"state": "uploaded",
+			"size": 255366432,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/phingoo-2.1.0-universal-mac.zip"
 		},
 		{
 			"name": "phingoo-2.1.0-universal.dmg",
+			"state": "uploaded",
+			"size": 256395437,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/phingoo-2.1.0-universal.dmg"
 		},
 		{
 			"name": "phingoo-2.1.0-x64-Setup.exe",
+			"state": "uploaded",
+			"size": 128621687,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/phingoo-2.1.0-x64-Setup.exe"
 		},
 		{
 			"name": "phingoo-2.1.0-x64-Setup.exe.blockmap",
+			"state": "uploaded",
+			"size": 134675,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/phingoo-2.1.0-x64-Setup.exe.blockmap"
 		},
 		{
 			"name": "phingoo-2.1.0-x64-win.zip",
+			"state": "uploaded",
+			"size": 179338230,
 			"browser_download_url": "https://github.com/ai-creed/phingoo/releases/download/v2.1.0/phingoo-2.1.0-x64-win.zip"
 		}
 	]

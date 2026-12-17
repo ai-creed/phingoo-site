@@ -75,32 +75,43 @@ export function parseRelease(json: unknown): Release {
 		throw new ReleaseError("Latest release answer is not a JSON object");
 	const tag = requireString(json, "tag_name");
 	const version = tag.replace(/^v/, "");
-	const assets = new Map<string, string>();
+	const assets = new Map<string, { url: string; state: string }>();
 	for (const asset of Array.isArray(json.assets) ? json.assets : []) {
 		if (
 			isRecord(asset) &&
 			typeof asset.name === "string" &&
 			typeof asset.browser_download_url === "string"
 		) {
-			assets.set(asset.name, asset.browser_download_url);
+			assets.set(asset.name, {
+				url: asset.browser_download_url,
+				state: typeof asset.state === "string" ? asset.state : "unknown",
+			});
 		}
 	}
 
 	const missing: string[] = [];
+	const incomplete: string[] = [];
 	const downloads = {} as Record<PlatformKey, Download>;
 	for (const { key, assetName, os, detail } of PLATFORMS) {
 		const name = assetName(version);
-		const url = assets.get(name);
-		if (url === undefined) {
+		const asset = assets.get(name);
+		if (asset === undefined) {
 			missing.push(`${name} (${key})`);
 			continue;
 		}
-		downloads[key] = { key, name, url, os, detail };
+		// A failed upload still lists its name and URL, so only "uploaded" counts.
+		if (asset.state !== "uploaded") {
+			incomplete.push(`${name} (${key}, state ${asset.state})`);
+			continue;
+		}
+		downloads[key] = { key, name, url: asset.url, os, detail };
 	}
-	if (missing.length > 0) {
-		throw new ReleaseError(
-			`Latest release ${tag} is missing: ${missing.join(", ")}`,
-		);
+	const problems = [
+		missing.length > 0 ? `missing: ${missing.join(", ")}` : "",
+		incomplete.length > 0 ? `not fully uploaded: ${incomplete.join(", ")}` : "",
+	].filter(Boolean);
+	if (problems.length > 0) {
+		throw new ReleaseError(`Latest release ${tag} is ${problems.join("; ")}`);
 	}
 
 	return {

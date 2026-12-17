@@ -47,7 +47,8 @@ In `ai-creed/phingoo`, `.github/workflows/release.yml`:
   from a separate matrix leg in `release-windows.yml` and can land later.
 - Remove the step "Publish manifest and downloads to ai-creed".
 - Add the steps below in their place, after "Create or refresh GitHub Release". They wait (30s poll, 40-minute limit)
-  for all three assets the site links, then send the `phingoo-release` dispatch and fail unless GitHub answers 204.
+  until all three assets the site links are fully uploaded (exact names, state `uploaded`), then send the
+  `phingoo-release` dispatch and fail unless GitHub answers 204.
 
 ```yaml
 - name: Wait for every download on the Release
@@ -62,10 +63,12 @@ In `ai-creed/phingoo`, `.github/workflows/release.yml`:
     tag="v$version"
     wanted="phingoo-$version-universal.dmg phingoo-$version-x64-Setup.exe phingoo-$version-arm64-win.zip"
     for _ in $(seq 1 80); do
-      names=$(gh release view "$tag" --json assets -q '.assets[].name') || names=""
+      # A failed upload keeps its name with state "starter", so count only
+      # finished uploads, and compare whole names literally (dots are not wildcards).
+      names=$(gh release view "$tag" --json assets -q '.assets[] | select(.state == "uploaded") | .name') || names=""
       missing=""
       for asset in $wanted; do
-        echo "$names" | grep -qx "$asset" || missing="$missing $asset"
+        printf '%s\n' "$names" | grep -Fqx -- "$asset" || missing="$missing $asset"
       done
       if [ -z "$missing" ]; then
         echo "all downloads on $tag"
