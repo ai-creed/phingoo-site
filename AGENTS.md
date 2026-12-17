@@ -7,7 +7,7 @@ phingoo.app. Pages: `/`, `/support`, `/privacy` and a 404 page.
 
 - Spec: `docs/specs/2026-12-18-phingoo-app-site-design.md`. It records every decision; read it before changing scope.
 - Mockups: `docs/design/mockups/`. They decide layout, copy and look. The mockup-only markers (yellow TO CONFIRM tags,
-  the "Mockup draft" box) are not built.
+  the "Mockup draft" box) are not built. The mockup folder is reference only: never edit, lint or format it.
 - Download data comes from the latest GitHub release of `ai-creed/phingoo` at build time. Never hardcode a version or
   a download URL.
 
