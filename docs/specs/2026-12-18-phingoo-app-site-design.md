@@ -356,8 +356,8 @@ Minimal, in the ai-creed repo:
   - `curl -sI https://www.phingoo.app/support`, `https://phingoo.dev/`, `https://ai-creed.dev/projects/phingoo/`,
     `https://ai-creed.dev/projects/ai-14all`, `https://ai-creed.dev/projects/ai-xavier/` show the statuses and targets in
     the redirect table; `https://ai-creed.dev/projects/phingoo?ref=old` returns 301 to `https://phingoo.app/` with no
-    query; `https://ai-creed.dev/`, `https://ai-creed.dev/projects/ai-cortex/` and
-    `https://ai-creed.dev/projects/phingoo-tools` come from ai-creed (its page or its 404), never from phingoo.app.
+    query; `https://ai-creed.dev/` and `https://ai-creed.dev/projects/ai-cortex/` still return 200 from ai-creed;
+    `https://ai-creed.dev/projects/phingoo-tools` comes from ai-creed (its page or its 404), never from phingoo.app.
   - `https://phingoo.app/privacy` and `https://phingoo.app/support` return 200.
   - `relay.phingoo.app` accepts a WebSocket connection (the address the privacy page names).
   - Each download button's target returns 302 to GitHub's file host (`curl -sI`).
