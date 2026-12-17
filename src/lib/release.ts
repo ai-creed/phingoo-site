@@ -17,7 +17,7 @@ export interface Release {
 	downloads: Record<PlatformKey, Download>;
 }
 
-export const RELEASES_PAGE = "https://github.com/ai-creed/phingoo/releases";
+export { RELEASES_PAGE } from "./links";
 
 const LATEST_URL =
 	"https://api.github.com/repos/ai-creed/phingoo/releases/latest";

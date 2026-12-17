@@ -1,6 +1,7 @@
 import type { MobileView } from "./mobile";
 import type { OsResult, WindowsArch } from "./platform";
-import { RELEASES_PAGE, type PlatformKey } from "./release";
+import { RELEASES_PAGE } from "./links";
+import type { PlatformKey } from "./release";
 
 export interface HeroData {
 	version: string;

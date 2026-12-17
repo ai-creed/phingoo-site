@@ -1,18 +1,12 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { homeFaq } from "../../src/content/faq";
 import { RELEASES_PAGE } from "../../src/lib/release";
+import { assetUrl, squash } from "./helpers";
+import { stubClientHints, USER_AGENTS } from "./platforms";
 
-const fixture: { assets: { name: string; browser_download_url: string }[] } =
-	JSON.parse(readFileSync("tests/fixtures/release-v2.1.0.json", "utf8"));
-
-function assetUrl(name: string): string {
-	const asset = fixture.assets.find((a) => a.name === name);
-	if (!asset) throw new Error(`fixture has no ${name}`);
-	return asset.browser_download_url;
-}
-
-const squash = (s: string) => s.replace(/\s+/g, " ").trim();
+// Pin the "other" platform so no download row is marked, whatever host runs the tests.
+test.use({ userAgent: USER_AGENTS.linux });
+test.beforeEach(({ page }) => stubClientHints(page, null));
 
 test.describe("without javascript", () => {
 	test.use({ javaScriptEnabled: false });
