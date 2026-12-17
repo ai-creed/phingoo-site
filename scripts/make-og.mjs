@@ -12,7 +12,7 @@ const PORT = 4329;
 const ORIGIN = `http://localhost:${PORT}`;
 const path = process.argv[2] ?? "/?frame=still&os=other";
 const HIDE = `
-	.nav, .cta, .works { visibility: hidden !important; }
+	.nav, .cta, .works { display: none !important; }
 	astro-dev-toolbar { display: none !important; }
 `;
 
