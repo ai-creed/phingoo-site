@@ -1,5 +1,12 @@
 ---
+import Faq from "../components/Faq.astro";
+import { FAQ, FAQ_GROUPS } from "../content/faq";
 import Base from "../layouts/Base.astro";
+
+const groups = FAQ_GROUPS.map((group) => ({
+	...group,
+	items: FAQ.filter((item) => item.group === group.id),
+}));
 ---
 
 <Base
@@ -8,5 +15,120 @@ import Base from "../layouts/Base.astro";
 	path="/support"
 	current="support"
 >
-	<main class="wrap"></main>
+	<main class="wrap">
+		<header class="page-h">
+			<div class="eyebrow">Support</div>
+			<h1>How can we help?</h1>
+		</header>
+
+		<div class="contact">
+			<div class="box">
+				<div class="k">Report a bug</div>
+				<div class="muted">Include your Phingoo version and system.</div>
+				<div class="v">
+					<a class="lnk" href="https://github.com/ai-creed/phingoo/issues">
+						GitHub issues ↗
+					</a>
+				</div>
+			</div>
+			<div class="box">
+				<div class="k">Email us</div>
+				<div class="muted">For private questions and privacy requests.</div>
+				<div class="v">
+					<a class="lnk" href="mailto:vu.phan@ai-creed.dev">
+						vu.phan@ai-creed.dev
+					</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="layout">
+			<nav class="toc" aria-label="Topics">
+				{groups.map((group) => (
+					<a href={`#${group.id}`}>{group.title}</a>
+				))}
+			</nav>
+			<div>
+				{groups.map((group, i) => (
+					<section class="grp" id={group.id}>
+						<h2>{group.title}</h2>
+						<Faq items={group.items} openFirst={i === 0} />
+					</section>
+				))}
+			</div>
+		</div>
+	</main>
+
+	<script is:inline>
+		// Links like the home page's "Windows install help" (/support#windows) should land on an open answer.
+		function openFromHash() {
+			const target = document.getElementById(location.hash.slice(1));
+			if (target instanceof HTMLDetailsElement) target.open = true;
+		}
+		openFromHash();
+		addEventListener("hashchange", openFromHash);
+	</script>
 </Base>
+
+<style>
+	.contact {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+	}
+	.contact .box {
+		padding: 22px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.contact .k {
+		font-weight: 700;
+		font-size: 15px;
+	}
+	.contact .v {
+		margin-top: auto;
+		padding-top: 8px;
+	}
+	.layout {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+		gap: 56px;
+		margin-top: 64px;
+	}
+	.toc {
+		position: sticky;
+		top: 24px;
+		align-self: start;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		font-size: 13px;
+		color: var(--muted-foreground);
+	}
+	.toc a:hover {
+		color: var(--foreground);
+	}
+	.grp + .grp {
+		margin-top: 56px;
+	}
+	.grp h2 {
+		margin-bottom: 14px;
+	}
+	@media (max-width: 900px) {
+		.contact,
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.layout {
+			gap: 32px;
+			margin-top: 48px;
+		}
+		.toc {
+			position: static;
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 8px 18px;
+		}
+	}
+</style>

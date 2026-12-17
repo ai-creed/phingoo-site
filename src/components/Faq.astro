@@ -1,0 +1,19 @@
+---
+import type { FaqItem } from "../content/faq";
+
+interface Props {
+	items: FaqItem[];
+	openFirst?: boolean;
+}
+
+const { items, openFirst = false } = Astro.props;
+---
+
+<div class="qa">
+	{items.map((item, i) => (
+		<details id={item.id} open={openFirst && i === 0}>
+			<summary>{item.question}</summary>
+			<div class="a" set:html={item.answerHtml} />
+		</details>
+	))}
+</div>
