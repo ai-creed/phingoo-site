@@ -7,7 +7,8 @@ on:
     types: [phingoo-release]
   workflow_dispatch:
 
-# A delayed run must never cancel or be cancelled: each one deploys the master tip it checks out once it holds the group.
+# A running deploy is never cancelled mid-upload. GitHub may still drop a pending run when a newer one queues, which is
+# fine: every run deploys the master tip and the newest release, so the newer run covers it.
 concurrency:
   group: deploy-production
   cancel-in-progress: false

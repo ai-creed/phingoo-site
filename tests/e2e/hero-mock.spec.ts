@@ -96,6 +96,48 @@ test.describe("narrowest terminal", () => {
 			expect(result.atBottom).toBe(true);
 		});
 	}
+
+	// On real networks the ~475 KB font lands after the module script, and its metrics rewrap the lines.
+	test("newest line stays visible after a late font swap (reduce)", async ({
+		page,
+	}) => {
+		let release!: () => void;
+		const released = new Promise<void>((r) => (release = r));
+		await page.route("**/_astro/meslo-*.ttf", async (route) => {
+			await released;
+			await route.continue();
+		});
+		// Menlo-like fallbacks share Meslo's metrics, so an enlarged Meslo makes the swap rewrap on every host.
+		await page.route("**/_astro/*.css", async (route) => {
+			const response = await route.fetch();
+			const css = (await response.text()).replace(
+				"font-display:swap}",
+				"font-display:swap;size-adjust:200%}",
+			);
+			await route.fulfill({ response, body: css });
+		});
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await stubClientHints(page, null);
+		// The held font also holds the load event; module scripts have run by DOMContentLoaded.
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const height = () =>
+			page.locator("#term").evaluate((term) => term.scrollHeight);
+		const before = await height();
+		release();
+		await page.evaluate(() => document.fonts.ready.then(() => undefined));
+		expect(
+			await page.evaluate(() =>
+				document.fonts.check('12px "Phingoo Terminal Powerline"'),
+			),
+		).toBe(true);
+		// Guards the check itself: the swap must have grown the terminal's content.
+		expect(await height()).toBeGreaterThan(before);
+		const result = await termLine(page, "1) fetch   2) axios");
+		expect(result.overflows).toBe(true);
+		expect(result.last).toBe("1) fetch   2) axios");
+		expect(result.inside).toBe(true);
+		expect(result.atBottom).toBe(true);
+	});
 });
 
 test.describe("reduced motion", () => {

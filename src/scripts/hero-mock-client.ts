@@ -41,7 +41,10 @@ export function mountHeroMock(
 	opts: { animate: boolean },
 ): void {
 	// The server rendered the payoff but can't scroll; on narrow screens its newest line starts below the fold.
-	scrollToNewest(root.querySelector<HTMLElement>("#term")!);
+	const term = root.querySelector<HTMLElement>("#term")!;
+	scrollToNewest(term);
+	// The terminal font swaps in later and rewraps the lines; under reduced motion nothing else would rescroll.
+	document.fonts?.ready.then(() => scrollToNewest(term));
 	if (!opts.animate) return;
 	let state = initialState();
 	let step = 0;
