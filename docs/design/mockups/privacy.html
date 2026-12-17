@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Phingoo</title>
+<link rel="stylesheet" href="site.css">
+<style>
+	.draft { border: 1px solid var(--warning); padding: 12px 16px; font-size: 13px; margin-top: 28px; }
+	.draft b { color: var(--warning); }
+	.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; margin-top: 48px; }
+	.toc { position: sticky; top: 24px; align-self: start; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--muted-foreground); }
+	.toc a:hover { color: var(--foreground); }
+	.doc { max-width: 72ch; }
+	.tldr { padding: 22px 24px; }
+	.tldr ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+	.tldr li { display: flex; gap: 10px; }
+	.tldr li::before { content: "✓"; color: var(--success); }
+	.doc section { margin-top: 48px; }
+	.doc h2 { margin-bottom: 12px; }
+	.doc p, .doc li { color: var(--muted-foreground); }
+	.doc p + p, .doc p + ul, .doc ul + p { margin-top: 10px; }
+	.doc ul.list { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+	.doc strong { color: var(--foreground); font-weight: 600; }
+	table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+	th, td { text-align: left; vertical-align: top; padding: 10px 12px; border: 1px solid var(--border); }
+	th { color: var(--muted-foreground); font-weight: 400; background: var(--card); }
+	td:first-child { color: var(--foreground); white-space: nowrap; }
+	td { color: var(--muted-foreground); }
+	@media (max-width: 900px) {
+		.layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+		.toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 8px 18px; }
+		td:first-child { white-space: normal; }
+	}
+</style>
+</head>
+<body>
+	<nav class="nav">
+		<a class="brand" href="index.html"><img src="phingoo-mark-light.png" alt="">Phingoo</a>
+		<div class="nav-links"><a href="index.html#how">How it works</a><a href="index.html#mobile">Mobile</a><a href="https://github.com/ai-creed/phingoo">GitHub</a><a class="btn out" href="index.html#download">Download</a></div>
+	</nav>
+
+	<main class="wrap">
+		<header class="page-h">
+			<h1 style="margin-top:0">Privacy</h1>
+			<p class="lede">For Phingoo, Phingoo Mobile and this website. Last updated <span class="confirm">DATE</span></p>
+			<p class="draft"><b>Mockup draft.</b> Written from the code as of v2.1.0. Have it checked against Vietnam's Decree 13/2023 and the store requirements before publishing.</p>
+		</header>
+
+		<div class="layout">
+			<nav class="toc" aria-label="Sections">
+				<a href="#summary">Summary</a><a href="#who">Who we are</a><a href="#local">On your computer</a><a href="#sent">What leaves your computer</a><a href="#mobile">Phingoo Mobile</a><a href="#site">This website</a><a href="#choices">Your choices</a><a href="#contact">Contact</a>
+			</nav>
+			<div class="doc">
+				<section id="summary" style="margin-top:0">
+					<div class="box tldr">
+						<h2>Summary</h2>
+						<ul>
+							<li>No accounts, no analytics, no crash reports.</li>
+							<li>What Phingoo records stays on your computer.</li>
+							<li>Your phone and computer talk over an end-to-end encrypted channel.</li>
+							<li>We don't sell or share your data.</li>
+						</ul>
+					</div>
+				</section>
+
+				<section id="who">
+					<h2>Who we are</h2>
+					<p>Phingoo is made by <strong>AI-CREED COMPANY LIMITED</strong> (Công ty TNHH AI-CREED), 39/5/66 Xuan Dieu Street, Thuan Hoa Ward, Hue City, Vietnam. Tax code 3301765054.</p>
+				</section>
+
+				<section id="local">
+					<h2>On your computer</h2>
+					<p>Phingoo keeps these files on your computer. We never receive them.</p>
+					<table>
+						<tr><th>What</th><th>Contents</th></tr>
+						<tr><td>Settings and workspaces</td><td>Your preferences, the repositories you add, open sessions and review comments.</td></tr>
+						<tr><td>Usage</td><td>Token counts per folder, agent and model. Phingoo reads these from the logs Claude Code and Codex write, taking only the model name and token counts, never prompts or replies.</td></tr>
+						<tr><td>Insights</td><td>When the app was open and in use, workflow runs, and the repository and branch they belong to. Kept for 365 days. You can turn insights off.</td></tr>
+						<tr><td>Phone pairing</td><td>The keys for your paired phone and its notification token, encrypted with your system's keychain, and a log of what the phone did.</td></tr>
+						<tr><td>Logs</td><td>Diagnostic logs for troubleshooting.</td></tr>
+					</table>
+				</section>
+
+				<section id="sent">
+					<h2>What leaves your computer</h2>
+					<ul class="list">
+						<li><strong>Update checks.</strong> Phingoo downloads updates from GitHub Releases. GitHub sees the request like any download, under <a class="lnk" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
+						<li><strong>Phone notifications.</strong> If you pair Phingoo Mobile, Phingoo asks Expo's push service to wake your phone. The request holds only your phone's notification token and the fixed text “Phingoo — something needs you”. Expo passes it to Apple or Google to deliver. You can turn this off.</li>
+						<li><strong>The relay.</strong> To reach your computer away from home, Phingoo Mobile can connect through our relay at relay.phingoo.app, which runs on a server we rent. You can also run your own. The relay forwards encrypted messages it can't read, keeps nothing on disk, and uses your IP address only in memory to limit abuse.</li>
+					</ul>
+					<p>Your coding agents talk to their own providers, such as Anthropic or OpenAI, under those providers' terms, just as they do without Phingoo. Phingoo doesn't route or read that traffic.</p>
+				</section>
+
+				<section id="mobile">
+					<h2>Phingoo Mobile</h2>
+					<ul class="list">
+						<li><strong>Pairing.</strong> You scan a QR code from your computer. The phone keeps its keys and the paired computer in the phone's secure storage.</li>
+						<li><strong>Messages.</strong> Everything between phone and computer is signed and encrypted end to end, whether it goes over your network, Tailscale or a relay.</li>
+						<li><strong>Notifications.</strong> Your notification token is sent only to your computer, inside the encrypted channel.</li>
+						<li><strong>Permissions.</strong> Camera, to scan the pairing code. Notifications, to tell you when an agent needs you.</li>
+						<li><strong>Control.</strong> You choose what a paired phone can do, can turn off typing from it, and can unpair it at any time.</li>
+					</ul>
+				</section>
+
+				<section id="site">
+					<h2>This website</h2>
+					<p>phingoo.app is hosted on Cloudflare, which processes visitors' IP addresses to serve the site and block abuse. The site sets no cookies and runs no analytics. If that changes, we'll update this page first.</p>
+				</section>
+
+				<section id="choices">
+					<h2>Your choices</h2>
+					<ul class="list">
+						<li>Turn off insights, phone notifications or typing from the phone in Phingoo's settings.</li>
+						<li>Delete everything Phingoo stores by deleting its folders. <a class="lnk" href="support.html#data">See how</a>.</li>
+						<li>If you email us, we keep your message only as long as we need it to answer you. Ask us to delete it at any time.</li>
+					</ul>
+					<p>We'll post changes to this page and update the date at the top.</p>
+				</section>
+
+				<section id="contact">
+					<h2>Contact</h2>
+					<p>Questions or requests about your data: <a class="lnk" href="mailto:vu.phan@ai-creed.dev">vu.phan@ai-creed.dev</a></p>
+				</section>
+			</div>
+		</div>
+	</main>
+
+	<footer class="foot">
+		<div class="wrap foot-in">
+			<div><a class="brand" href="index.html"><img src="phingoo-mark-light.png" alt="">Phingoo</a><p class="made">Made by ai-creed<br><a class="lnk" href="https://github.com/ai-creed/phingoo/blob/master/LICENSE">Source available · FSL-1.1-ALv2</a></p></div>
+			<div class="col"><div class="col-h">Product</div><a href="index.html#download">Download</a><a href="index.html#mobile">Mobile</a><a href="https://github.com/ai-creed/phingoo/releases">Releases</a></div>
+			<div class="col"><div class="col-h">Help</div><a href="https://github.com/ai-creed/phingoo">GitHub</a><a href="support.html">Support</a><a href="privacy.html" aria-current="page">Privacy</a></div>
+			<div class="col"><div class="col-h">Company</div><a href="https://ai-creed.dev">ai-creed</a></div>
+		</div>
+		<div class="wrap foot-bot"><span>© 2026 ai-creed</span><span>phingoo.app</span></div>
+	</footer>
+</body>
+</html>

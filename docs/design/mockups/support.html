@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support · Phingoo</title>
+<link rel="stylesheet" href="site.css">
+<style>
+	.contact { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+	.contact .box { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+	.contact .k { font-weight: 700; font-size: 15px; }
+	.contact .v { margin-top: auto; padding-top: 8px; }
+	.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; margin-top: 64px; }
+	.toc { position: sticky; top: 24px; align-self: start; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--muted-foreground); }
+	.toc a:hover { color: var(--foreground); }
+	.grp + .grp { margin-top: 56px; }
+	.grp h2 { margin-bottom: 14px; }
+	@media (max-width: 900px) {
+		.contact, .layout { grid-template-columns: minmax(0, 1fr); }
+		.layout { gap: 32px; margin-top: 48px; }
+		.toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 8px 18px; }
+	}
+</style>
+</head>
+<body>
+	<nav class="nav">
+		<a class="brand" href="index.html"><img src="phingoo-mark-light.png" alt="">Phingoo</a>
+		<div class="nav-links"><a href="index.html#how">How it works</a><a href="index.html#mobile">Mobile</a><a href="https://github.com/ai-creed/phingoo">GitHub</a><a class="btn out" href="index.html#download">Download</a></div>
+	</nav>
+
+	<main class="wrap">
+		<header class="page-h">
+			<div class="eyebrow">Support</div>
+			<h1>How can we help?</h1>
+		</header>
+
+		<div class="contact">
+			<div class="box"><div class="k">Report a bug</div><div class="muted">Include your Phingoo version and system.</div><div class="v"><a class="lnk" href="https://github.com/ai-creed/phingoo/issues">GitHub issues ↗</a></div></div>
+			<div class="box"><div class="k">Email us</div><div class="muted">For private questions and privacy requests.</div><div class="v"><a class="lnk" href="mailto:vu.phan@ai-creed.dev">vu.phan@ai-creed.dev</a></div></div>
+		</div>
+
+		<div class="layout">
+			<nav class="toc" aria-label="Topics">
+				<a href="#start">Getting started</a><a href="#install">Install and updates</a><a href="#mobile">Phingoo Mobile</a><a href="#data">Your data</a>
+			</nav>
+			<div>
+				<section class="grp" id="start">
+					<h2>Getting started</h2>
+					<div class="qa">
+						<details open><summary>Is Phingoo free?</summary><div class="a"><p>Yes. The source is on GitHub under FSL-1.1-ALv2. Each release becomes Apache 2.0 two years after it ships.</p></div></details>
+						<details><summary>What do I need?</summary><div class="a"><p>Git and at least one agent CLI: Claude Code, Codex, Cursor or Antigravity. Phingoo runs the agents you already use, signed in with your own accounts.</p></div></details>
+						<details><summary>Is Phingoo for me?</summary><div class="a">
+							<p><strong>Yes, if</strong> you already run coding agents and want several at once, each in its own worktree, and you like working in the terminal.</p>
+							<p><strong>Probably not, if</strong> you prompt one agent now and then. Its own CLI is enough.</p></div></details>
+						<details><summary>Does it replace my editor?</summary><div class="a"><p>No. Phingoo runs agents and lets you review their diffs. Keep your editor for writing code.</p></div></details>
+						<details><summary>Can agents pick up where they left off after a restart?</summary><div class="a"><p>Yes. Agents that register a resume command reopen their conversation when Phingoo restarts. The bundled skills set this up for you.</p></div></details>
+					</div>
+				</section>
+
+				<section class="grp" id="install">
+					<h2>Install and updates</h2>
+					<div class="qa">
+						<details><summary>Which platforms are supported?</summary><div class="a"><p>macOS on Apple Silicon and Intel (one universal build), and Windows on x64 and arm64. There's no Linux build yet.</p></div></details>
+						<details id="windows"><summary>Windows says “Windows protected your PC”</summary><div class="a">
+							<p>The Windows installer isn't code-signed yet, so SmartScreen warns the first time you run it. Choose <strong>More info</strong>, then <strong>Run anyway</strong>. It won't ask again for that version.</p></div></details>
+						<details><summary>How do I install the Windows arm64 build?</summary><div class="a"><p>Download the zip, unzip it anywhere and run Phingoo from that folder. This build doesn't update itself, so download new versions from <a class="lnk" href="https://github.com/ai-creed/phingoo/releases">Releases</a>.</p></div></details>
+						<details><summary>How do updates work?</summary><div class="a"><p>On macOS and Windows x64, Phingoo downloads updates in the background from GitHub Releases and installs them when you quit.</p></div></details>
+					</div>
+				</section>
+
+				<section class="grp" id="mobile">
+					<h2>Phingoo Mobile</h2>
+					<div class="qa">
+						<details><summary>How do I pair my phone?</summary><div class="a"><p>In Phingoo on your computer, open <strong>Phone Bridge</strong> and show the QR code. Scan it with Phingoo Mobile, then check that both screens show the same 6-digit code.</p></div></details>
+						<details><summary>Can I reach my computer away from home?</summary><div class="a"><p>Yes. Phingoo Mobile can connect through our relay, through Tailscale, or through a relay you run yourself. The relay passes encrypted messages along and can't read them.</p></div></details>
+						<details><summary>Can I stop the phone from typing into terminals?</summary><div class="a"><p>Yes. In Phone Bridge, turn off <strong>Type into terminals</strong>. The phone can still watch sessions and answer questions. To cut it off completely, unpair it.</p></div></details>
+					</div>
+				</section>
+
+				<section class="grp" id="data">
+					<h2>Your data</h2>
+					<div class="qa">
+						<details><summary>Where does Phingoo keep its data?</summary><div class="a">
+							<p>On your computer only:</p>
+							<ul><li>macOS: <code>~/Library/Application Support/Phingoo</code> and <code>~/Library/Logs/Phingoo</code></li><li>Windows: <code>%APPDATA%\Phingoo</code></li></ul></div></details>
+						<details><summary>How do I delete everything?</summary><div class="a"><p>Quit Phingoo, delete the folders above, then uninstall the app. Uninstalling alone keeps the folders.</p></div></details>
+						<details><summary>What does Phingoo send off my computer?</summary><div class="a"><p>Update checks to GitHub, and a phone notification if you've paired Phingoo Mobile. No analytics, no crash reports. <a class="lnk" href="privacy.html">Read the privacy page</a>.</p></div></details>
+					</div>
+				</section>
+			</div>
+		</div>
+	</main>
+
+	<footer class="foot">
+		<div class="wrap foot-in">
+			<div><a class="brand" href="index.html"><img src="phingoo-mark-light.png" alt="">Phingoo</a><p class="made">Made by ai-creed<br><a class="lnk" href="https://github.com/ai-creed/phingoo/blob/master/LICENSE">Source available · FSL-1.1-ALv2</a></p></div>
+			<div class="col"><div class="col-h">Product</div><a href="index.html#download">Download</a><a href="index.html#mobile">Mobile</a><a href="https://github.com/ai-creed/phingoo/releases">Releases</a></div>
+			<div class="col"><div class="col-h">Help</div><a href="https://github.com/ai-creed/phingoo">GitHub</a><a href="support.html" aria-current="page">Support</a><a href="privacy.html">Privacy</a></div>
+			<div class="col"><div class="col-h">Company</div><a href="https://ai-creed.dev">ai-creed</a></div>
+		</div>
+		<div class="wrap foot-bot"><span>© 2026 ai-creed</span><span>phingoo.app</span></div>
+	</footer>
+</body>
+</html>

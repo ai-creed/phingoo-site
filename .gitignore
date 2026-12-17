@@ -1,0 +1,25 @@
+# build
+dist/
+.astro/
+.wrangler/
+
+# deps
+node_modules/
+
+# env
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# test output
+test-results/
+playwright-report/
+
+# editor
+.DS_Store
+.idea/
+.vscode/
+
+# auto-run worktrees
+.worktrees/

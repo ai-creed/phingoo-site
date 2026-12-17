@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phingoo: home mockup</title>
+<style>
+	@font-face {
+		font-family: "Phingoo Terminal Powerline";
+		src: url("meslo-lg-m-dz-powerline-regular.ttf") format("truetype");
+		font-display: swap;
+	}
+	/* Values copied from phingoo src/styles/tokens.css [data-theme="tui"] and base.css. */
+	:root {
+		--radius: 0;
+		--background: oklch(0.16 0.015 240);
+		--foreground: oklch(0.96 0.01 200);
+		--card: oklch(0.2 0.015 240);
+		--primary: oklch(0.78 0.13 175);
+		--primary-foreground: oklch(0.16 0.015 240);
+		--secondary: oklch(0.26 0.015 240);
+		--muted-foreground: oklch(0.68 0.02 230);
+		--warning: oklch(0.828 0.122 75);
+		--success: oklch(0.74 0.13 165);
+		--danger: oklch(0.7 0.16 25);
+		--ready: oklch(0.75 0.1 200);
+		--border: oklch(0.34 0.015 240);
+		--rail: oklch(0.44 0.015 240);
+		--provider-claude: #d97706;
+		--provider-codex: #2563eb;
+		--provider-cursor: #0891b2;
+		--provider-antigravity: #7c3aed;
+		--font-ui: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, monospace;
+		--font-terminal: "Phingoo Terminal Powerline", ui-monospace, Menlo, monospace;
+	}
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	body { background: var(--background); color: var(--foreground); font-family: var(--font-ui); font-size: 14px; -webkit-font-smoothing: antialiased; }
+	a { color: inherit; text-decoration: none; }
+	svg.mk { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+
+	/* --- nav --- */
+	.nav { display: flex; align-items: center; justify-content: space-between; height: 70px; padding: 0 max(24px, calc((100vw - 1180px) / 2)); border-bottom: 1px solid var(--border); }
+	.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+	.brand img { width: 26px; height: 26px; }
+	.nav-links { display: flex; gap: 28px; align-items: center; color: var(--muted-foreground); font-size: 13px; }
+	.nav-links a:hover { color: var(--foreground); }
+
+	/* --- buttons and links --- */
+	.btn { display: inline-flex; align-items: center; gap: 10px; background: var(--primary); color: var(--primary-foreground); border: 1px solid var(--primary); padding: 14px 22px; font: 600 15px var(--font-ui); }
+	.btn:hover { background: var(--foreground); border-color: var(--foreground); }
+	.btn.out { background: transparent; color: var(--foreground); border-color: var(--rail); padding: 8px 14px; font-size: 13px; }
+	.btn.out:hover { border-color: var(--primary); }
+	.lnk { color: var(--foreground); border-bottom: 1px solid var(--rail); }
+	.lnk:hover { border-color: var(--primary); }
+
+	/* --- hero --- */
+	.hero { text-align: center; padding: 64px 24px 0; }
+	h1 { font-size: 60px; line-height: 1.08; font-weight: 700; letter-spacing: -0.035em; max-width: 21ch; margin: 0 auto; text-wrap: balance; }
+	.sub { margin: 18px auto 0; font-size: 18px; line-height: 1.5; color: var(--muted-foreground); max-width: 40ch; text-wrap: balance; }
+	.cta { margin-top: 36px; display: inline-flex; flex-direction: column; align-items: center; gap: 14px; }
+	.meta { font-size: 12px; color: var(--muted-foreground); }
+	.meta .sep { padding: 0 8px; color: var(--rail); }
+
+	/* --- live app mock: three worktrees in the sidebar, the selected one's terminal on the right --- */
+	.stage { margin: 40px auto 0; width: 1040px; max-width: calc(100vw - 48px); }
+	.win { border: 1px solid var(--border); text-align: left; font-size: 12px; display: grid; grid-template-columns: 320px 1fr; height: 300px; overflow: hidden; }
+	.side { border-right: 1px solid var(--border); padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+	.side-h { font-size: 11px; letter-spacing: .08em; color: var(--muted-foreground); }
+	.repo { font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; }
+	.repo .glyph { color: var(--muted-foreground); }
+	.tree { border-left: 1px solid var(--rail); margin-left: 6px; padding-left: 12px; display: flex; flex-direction: column; gap: 8px; }
+	.wt { border: 1px solid var(--border); padding: 8px 10px; transition: border-color .3s, background .3s; }
+	.wt .b { font-weight: 700; font-size: 14px; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+	.wt .b .n { overflow: hidden; text-overflow: ellipsis; }
+	.wt .ag-in { display: none; font-weight: 400; color: var(--muted-foreground); }
+	.wt .task { color: var(--muted-foreground); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.wt .s { margin-top: 6px; color: var(--muted-foreground); }
+	.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted-foreground); flex: none; display: inline-block; }
+	.badge { margin-left: auto; white-space: nowrap; flex: none; font-size: 10px; font-weight: 700; padding: 1px 5px; letter-spacing: .04em; display: none; }
+	.wt[data-s="working"] .dot { background: transparent; border: 1.5px solid var(--primary); animation: pulse 1.4s infinite; }
+	.wt[data-s="waiting"] { border-color: var(--warning); }
+	.wt[data-s="waiting"] .dot { background: var(--warning); }
+	.wt[data-s="waiting"] .badge.need { display: inline-block; background: var(--warning); color: var(--primary-foreground); }
+	.wt[data-s="ready"] .dot { background: var(--ready); }
+	.wt[data-s="ready"] .badge.rdy { display: inline-block; color: var(--ready); border: 1px solid var(--ready); }
+	.wt.sel { background: var(--card); outline: 1px solid var(--primary); outline-offset: -1px; }
+	@keyframes pulse { 50% { opacity: .35; } }
+
+	.main { display: grid; grid-template-rows: 36px 1fr; min-width: 0; }
+	.bar { border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 14px; color: var(--muted-foreground); white-space: nowrap; }
+	.bar .br { color: var(--foreground); font-weight: 700; }
+	.bar .chip { border: 1px solid var(--border); padding: 2px 6px; display: inline-flex; gap: 6px; align-items: center; }
+	.bar .usage { margin-left: auto; display: flex; gap: 2px; align-items: flex-end; height: 18px; }
+	.bar .usage i { width: 5px; background: var(--provider-claude); display: block; }
+	.term { font-family: var(--font-terminal); font-size: 15px; line-height: 1.6; padding: 14px 18px; white-space: pre-wrap; overflow: hidden; }
+	.term .p { color: var(--primary); } .term .m { color: var(--muted-foreground); } .term .ok { color: var(--success); } .term .q { color: var(--warning); }
+	.cur { display: inline-block; width: 8px; height: 15px; background: var(--foreground); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+	@keyframes blink { 50% { opacity: 0; } }
+
+	.works { margin: 40px auto 0; width: fit-content; display: flex; align-items: center; gap: 36px; color: var(--muted-foreground); font-size: 13px; }
+	.works .ag { display: inline-flex; gap: 8px; align-items: center; color: var(--foreground); }
+
+	/* --- sections --- */
+	.sec { width: 1180px; max-width: calc(100vw - 48px); margin: 0 auto; padding-top: 96px; }
+	#how { padding-top: 72px; }
+	.sec-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 36px; }
+	.eyebrow { font-size: 13px; color: var(--primary); }
+	h2 { font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; margin-top: 10px; max-width: 20ch; text-wrap: balance; }
+	.lede { margin-top: 14px; color: var(--muted-foreground); font-size: 16px; line-height: 1.5; max-width: 46ch; }
+	.box { border: 1px solid var(--border); background: var(--card); }
+	.c-p { color: var(--primary); } .c-m { color: var(--muted-foreground); } .c-ok { color: var(--success); } .c-add { color: var(--success); } .c-del { color: var(--danger); }
+
+	/* how it works */
+	.moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+	.move .vis { height: 200px; border: 1px solid var(--border); padding: 18px; overflow: hidden; background: var(--background); }
+	.move .txt { padding: 18px 2px 0; }
+	.move h3 { font-size: 18px; letter-spacing: -0.01em; }
+	.move p { margin-top: 6px; color: var(--muted-foreground); line-height: 1.5; }
+	.row-wt { border: 1px solid var(--border); background: var(--card); padding: 8px 10px; font-size: 13px; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; white-space: nowrap; min-width: 0; }
+	.row-wt .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+	.row-wt .r { margin-left: auto; color: var(--muted-foreground); }
+	.row-wt.k .dot { background: transparent; border: 1.5px solid var(--primary); }
+	.row-wt.w { border-color: var(--warning); } .row-wt.w .dot { background: var(--warning); } .row-wt.w .r { color: var(--warning); }
+	.row-wt.d .dot { background: var(--ready); } .row-wt.d .r { color: var(--ready); }
+	.fan { display: grid; grid-template-columns: 108px 26px minmax(0, 1fr); align-items: center; height: 100%; }
+	.fan .src { border: 1px solid var(--primary); padding: 8px 10px; font-size: 13px; }
+	.fan svg { width: 26px; height: 120px; stroke: var(--rail); fill: none; }
+	.code { font-family: var(--font-terminal); font-size: 13px; line-height: 1.7; white-space: pre; }
+	.code .no { color: var(--muted-foreground); }
+
+	/* review */
+	.review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 56px; align-items: center; }
+	.facts { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; color: var(--muted-foreground); }
+	.facts li { list-style: none; display: flex; gap: 10px; }
+	.facts li::before { content: "›"; color: var(--primary); }
+	.diff .fh { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--muted-foreground); display: flex; justify-content: space-between; font-size: 13px; }
+	.diff .body { padding: 8px 0; overflow-x: auto; }
+	.ln { display: grid; grid-template-columns: 40px 16px max-content; padding: 0 14px; font-family: var(--font-terminal); font-size: 13px; line-height: 1.75; white-space: pre; }
+	.ln .no { color: var(--muted-foreground); }
+	.ln.add { background: color-mix(in oklch, var(--success) 11%, transparent); }
+	.ln.del { background: color-mix(in oklch, var(--danger) 11%, transparent); }
+	.cmt { margin: 8px 14px 8px 70px; border: 1px solid var(--rail); background: var(--background); padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+	.cmt .who { display: flex; gap: 8px; align-items: center; color: var(--muted-foreground); font-size: 12px; margin-bottom: 4px; }
+	.cmt .who b { color: var(--foreground); }
+	.cmt .tag { margin-left: auto; font-size: 10px; font-weight: 700; padding: 1px 5px; letter-spacing: .04em; color: var(--ready); border: 1px solid var(--ready); }
+	.integ { margin-top: 40px; border-top: 1px solid var(--border); padding-top: 20px; display: flex; gap: 36px; align-items: baseline; flex-wrap: wrap; color: var(--muted-foreground); font-size: 13px; }
+	.integ .lnk { font-weight: 700; }
+
+	/* insights */
+	.ins { padding: 22px; }
+	.ins-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+	.ins-top .k { font-size: 12px; color: var(--muted-foreground); }
+	.ins-top .v { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+	.seg { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; }
+	.seg span { border: 1px solid var(--rail); padding: 3px 8px; margin-left: -1px; display: inline-block; }
+	.seg span.on { color: var(--foreground); border-color: var(--primary); position: relative; }
+	.spend { display: flex; height: 12px; margin-top: 18px; gap: 2px; }
+	.leg { display: grid; grid-template-columns: repeat(4, max-content); gap: 8px 28px; margin-top: 14px; font-size: 13px; }
+	.leg span { display: inline-flex; align-items: center; gap: 8px; }
+	.leg i { width: 9px; height: 9px; display: inline-block; }
+	.leg b { font-weight: 400; color: var(--muted-foreground); }
+	.alert { margin-top: 20px; border: 1px solid var(--warning); padding: 12px 16px; display: flex; gap: 12px; align-items: center; font-size: 13px; }
+	.alert .dot { background: var(--warning); }
+	.alert .m { color: var(--muted-foreground); margin-left: auto; }
+
+	/* mobile */
+	.mobile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; border: 1px solid var(--border); padding: 48px 64px 0; overflow: hidden; background: linear-gradient(180deg, var(--card), var(--background)); }
+	.mobile .copy { align-self: center; padding-bottom: 48px; }
+	.pill { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; border: 1px solid var(--rail); padding: 4px 10px; color: var(--muted-foreground); }
+	.pill .dot { background: var(--warning); }
+	.mobile h2 { margin-top: 16px; }
+	.phone { justify-self: center; width: min(300px, 100%); height: 300px; border: 1px solid var(--rail); border-bottom: 0; border-radius: 40px 40px 0 0; padding: 14px 12px 0; background: var(--background); }
+	.phone .scr { border: 1px solid var(--border); border-bottom: 0; border-radius: 28px 28px 0 0; height: 100%; padding: 18px 14px; font-size: 12px; display: flex; flex-direction: column; gap: 10px; }
+	.phone .top { display: flex; justify-content: space-between; color: var(--muted-foreground); font-size: 11px; }
+	.phone .row-wt { margin: 0; font-size: 12px; }
+	.phone .q { border: 1px solid var(--warning); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+	.phone .q .h { display: flex; gap: 6px; align-items: center; font-weight: 700; }
+	.phone .q .h .dot { background: var(--warning); }
+	.phone .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+	.phone .opts span { border: 1px solid var(--rail); padding: 7px; text-align: center; }
+	.phone .opts span.on { border-color: var(--primary); color: var(--primary); }
+
+	/* FAQ: heading left, collapsed questions right */
+	.faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 56px; }
+	.faq .more-q { margin-top: 18px; display: inline-block; font-size: 13px; }
+	.qa { border-top: 1px solid var(--border); }
+	.qa details { border-bottom: 1px solid var(--border); }
+	.qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; font-size: 15px; }
+	.qa summary::-webkit-details-marker { display: none; }
+	.qa summary::after { content: "+"; flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--rail); color: var(--muted-foreground); }
+	.qa details[open] summary::after { content: "−"; border-color: var(--primary); color: var(--primary); }
+	.qa summary:hover::after { border-color: var(--primary); }
+	.qa .a { padding: 0 40px 18px 0; color: var(--muted-foreground); line-height: 1.6; max-width: 64ch; }
+
+	/* principles line */
+	.facts-line { width: 1180px; max-width: calc(100vw - 48px); margin: 72px auto 0; padding: 22px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; justify-content: center; gap: 12px 40px; flex-wrap: wrap; font-size: 14px; }
+	.facts-line span { display: inline-flex; gap: 10px; }
+	.facts-line span::before { content: "✓"; color: var(--success); }
+
+	/* download */
+	.dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 56px; border-top: 1px solid var(--border); padding-top: 32px; }
+	.dl + .dl { margin-top: 32px; }
+	.dl h3 { font-size: 18px; }
+	.dl .why { margin-top: 8px; color: var(--muted-foreground); line-height: 1.5; }
+	.rows { display: flex; flex-direction: column; gap: 8px; }
+	.row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); }
+	.row .os { flex: 1; min-width: 0; }
+	.row .os small { display: block; color: var(--muted-foreground); font-size: 12px; margin-top: 4px; }
+	.row .sb { font-size: 13px; border: 1px solid var(--rail); padding: 7px 14px; white-space: nowrap; }
+	.row .sb:hover { border-color: var(--primary); }
+	.row .soon { font-size: 12px; color: var(--muted-foreground); }
+	.row.hl { border-color: var(--primary); background: var(--card); }
+	.row.hl .sb { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-weight: 600; }
+	.row .here { font-size: 11px; color: var(--primary); margin-left: 8px; display: none; }
+	.row.hl .here { display: inline; }
+	.note { margin-top: 12px; font-size: 12px; color: var(--muted-foreground); }
+
+	/* footer */
+	.foot { margin-top: 96px; border-top: 1px solid var(--border); }
+	.foot-in { width: 1180px; max-width: calc(100vw - 48px); margin: 0 auto; padding: 48px 0 40px; display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 32px; }
+	.foot .col-h { font-size: 13px; color: var(--muted-foreground); margin-bottom: 14px; }
+	.foot .col a { display: block; margin-bottom: 9px; }
+	.foot .col a:hover { color: var(--primary); }
+	.foot .made { color: var(--muted-foreground); margin-top: 14px; font-size: 13px; line-height: 1.8; }
+	.foot-bot { width: 1180px; max-width: calc(100vw - 48px); margin: 0 auto; padding: 18px 0 32px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 12px; color: var(--muted-foreground); }
+
+	@media (max-width: 1080px) {
+		.review { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+		.win { grid-template-columns: 260px 1fr; }
+		.moves { gap: 16px; }
+		.move .vis.code { white-space: pre-wrap; }
+		.ln { grid-template-columns: 34px 14px minmax(0, 1fr); white-space: pre-wrap; }
+		.ln > span:last-child { padding-left: 2ch; text-indent: -2ch; }
+	}
+	@media (max-width: 900px) {
+		.nav-links a:not(.btn) { display: none; }
+		.hero { padding-top: 56px; }
+		h1 { font-size: 38px; }
+		.sub { font-size: 15px; }
+		.stage { margin-top: 44px; }
+		/* Phone width keeps the selling point: three worktree rows above the selected terminal. */
+		.win { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 200px; height: auto; }
+		.side { border-right: 0; border-bottom: 1px solid var(--border); padding: 10px; }
+		.side-h, .repo, .wt .task { display: none; }
+		.tree { border: 0; margin: 0; padding: 0; gap: 6px; }
+		.wt { padding: 7px 9px; }
+		.wt .s { display: none; }
+		.wt .ag-in { display: inline; }
+		.main { grid-template-rows: 32px 1fr; }
+		.bar > :not(.br):not(.agent) { display: none; }
+		.term { font-size: 12px; padding: 10px 12px; }
+		.works { width: auto; display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; gap: 12px 28px; text-align: left; }
+		.works .lbl { grid-column: 1 / -1; text-align: center; }
+		.sec { padding-top: 88px; }
+		#how { padding-top: 48px; }
+		.sec-h { flex-direction: column; align-items: flex-start; }
+		h2 { font-size: 30px; }
+		.moves, .review, .mobile, .dl, .faq { grid-template-columns: minmax(0, 1fr); }
+		.faq { gap: 20px; }
+		.qa .a { padding-right: 0; }
+		.review { gap: 32px; }
+		.move .vis { height: auto; }
+		.fan { height: 150px; }
+		.move + .move .vis { display: none; }
+		.move + .move .txt { padding-top: 0; }
+		.moves { gap: 20px; }
+		.fan { grid-template-columns: 104px 16px minmax(0, 1fr); }
+		.fan .src { padding: 7px 8px; }
+		.fan svg { width: 16px; }
+		.fan .src, .fan .row-wt { font-size: 12px; }
+		.fan .row-wt { padding: 7px 8px; }
+		.integ { flex-direction: column; gap: 10px; }
+		.mobile { padding: 32px 20px 0; gap: 28px; }
+		.mobile .copy { padding-bottom: 0; }
+		.ins { padding: 16px; }
+		.ins-top { flex-direction: column; align-items: flex-start; }
+		.leg { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+		.ln { grid-template-columns: 30px 14px minmax(0, 1fr); padding: 0 10px; font-size: 12px; white-space: pre-wrap; }
+		.ln > span:last-child { padding-left: 2ch; text-indent: -2ch; }
+		.alert { display: block; line-height: 1.6; }
+		.alert .dot { margin-right: 8px; }
+		.alert .m { display: block; }
+		.cmt { margin-left: 14px; }
+		.dl { gap: 16px; }
+		.facts-line { justify-content: flex-start; flex-direction: column; margin-top: 72px; }
+		.foot-in { grid-template-columns: 1fr 1fr; }
+		.foot-in > :first-child { grid-column: 1 / -1; }
+	}
+	@media (prefers-reduced-motion: reduce) { .dot, .cur { animation: none !important; } }
+</style>
+</head>
+<body>
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+		<symbol id="i-claude" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></symbol>
+		<symbol id="i-codex" viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="2.4"/></symbol>
+		<symbol id="i-cursor" viewBox="0 0 24 24"><path d="M12 4l6.9 4v8L12 20l-6.9-4V8z"/><path d="M12 12V4M12 12l-6.9 4M12 12l6.9 4"/></symbol>
+		<symbol id="i-antigravity" viewBox="0 0 24 24"><path d="M12 4l8 16H4z"/><path d="M12 11v5"/></symbol>
+	</svg>
+
+	<nav class="nav">
+		<a class="brand" href="#"><img src="phingoo-mark-light.png" alt="">Phingoo</a>
+		<div class="nav-links">
+			<a href="#how">How it works</a><a href="#mobile">Mobile</a><a href="https://github.com/ai-creed/phingoo">GitHub</a>
+			<a class="btn out" href="#download">Download</a>
+		</div>
+	</nav>
+
+	<!-- 1. Hero -->
+	<section class="hero">
+		<h1>Run coding agents in parallel.</h1>
+		<p class="sub">Separate Git worktrees. <span style="white-space:nowrap">Built-in</span> terminals and diff review.</p>
+		<div class="cta">
+			<a class="btn" href="#" id="dl"><span id="dl-label">Download for macOS</span></a>
+			<p class="meta" id="meta"></p>
+		</div>
+
+		<div class="stage">
+			<div class="win" aria-label="Phingoo with three worktrees, one agent each; the selected worktree's terminal is open">
+				<aside class="side">
+					<div class="side-h">WORKSPACE</div>
+					<div class="repo"><span class="glyph">⎇</span>orbit-shop</div>
+					<div class="tree" id="tree"></div>
+				</aside>
+				<div class="main">
+					<div class="bar"><span class="br" id="bar-br"></span><span class="chip agent" id="bar-ag"></span><span class="chip" id="bar-ch"></span>
+						<span class="usage"><i style="height:4px"></i><i style="height:7px"></i><i style="height:6px"></i><i style="height:11px"></i><i style="height:9px"></i><i style="height:16px"></i></span><span>$4.12 today</span></div>
+					<div class="term" id="term"></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="works">
+			<span class="lbl">Works with</span>
+			<span class="ag"><svg class="mk" style="color:var(--provider-claude)"><use href="#i-claude"/></svg>Claude Code</span>
+			<span class="ag"><svg class="mk" style="color:var(--provider-codex)"><use href="#i-codex"/></svg>Codex</span>
+			<span class="ag"><svg class="mk" style="color:var(--provider-cursor)"><use href="#i-cursor"/></svg>Cursor</span>
+			<span class="ag"><svg class="mk" style="color:var(--provider-antigravity)"><use href="#i-antigravity"/></svg>Antigravity</span>
+		</div>
+	</section>
+
+	<!-- 2. How it works -->
+	<section class="sec" id="how">
+		<div class="sec-h"><div><div class="eyebrow">How it works</div><h2>Three moves, one window.</h2></div></div>
+		<div class="moves">
+			<div class="move">
+				<div class="vis">
+					<div class="fan">
+						<div class="src">orbit-shop<br><span class="c-m">main</span></div>
+						<svg viewBox="0 0 26 120"><path d="M0 60 C13 60 13 18 26 18 M0 60 H26 M0 60 C13 60 13 102 26 102"/></svg>
+						<div>
+							<div class="row-wt k"><span class="dot"></span><span class="nm">feat/retry</span><span class="r">claude</span></div>
+							<div class="row-wt k"><span class="dot"></span><span class="nm">docs/api</span><span class="r">codex</span></div>
+							<div class="row-wt k" style="margin:0"><span class="dot"></span><span class="nm">fix/badge</span><span class="r">cursor</span></div>
+						</div>
+					</div>
+				</div>
+				<div class="txt"><h3>Start parallel tasks</h3><p>One worktree and branch per task.</p></div>
+			</div>
+			<div class="move">
+				<div class="vis">
+					<div class="row-wt k"><span class="dot"></span><span class="nm">feat/retry</span><span class="r">working</span></div>
+					<div class="row-wt w"><span class="dot"></span><span class="nm">docs/api</span><span class="r">needs you</span></div>
+					<div class="row-wt d"><span class="dot"></span><span class="nm">fix/badge</span><span class="r">ready</span></div>
+				</div>
+				<div class="txt"><h3>See who needs you</h3><p>Every agent shows working, waiting or ready.</p></div>
+			</div>
+			<div class="move">
+				<div class="vis code"><span class="no">41</span>  const res = await submit();
+<span class="no">42</span> <span class="c-del">- if (!res.ok) throw res.error;</span>
+<span class="no">42</span> <span class="c-add">+ if (!res.ok) return retry();</span>
+<div class="cmt" style="margin:12px 0 0 26px;white-space:normal"><div class="who"><b>you</b> · line 42</div>Cap retries at 3.</div></div>
+				<div class="txt"><h3>Review inline</h3><p>Comment on the diff. The agent fixes it.</p></div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 3. Review -->
+	<section class="sec" id="review">
+		<div class="review">
+			<div>
+				<h2 style="margin-top:0">Review changes before the PR.</h2>
+				<p class="lede">Comment on any line. The agent picks it up, fixes it and closes the comment.</p>
+				<ul class="facts"><li>Built-in MCP server.</li></ul>
+			</div>
+			<div class="box diff">
+				<div class="fh"><span>src/checkout.ts</span><span><span class="c-add">+4</span> <span class="c-del">−1</span></span></div>
+				<div class="body">
+					<div class="ln"><span class="no">40</span><span></span><span>export async function placeOrder(cart: Cart) {</span></div>
+					<div class="ln"><span class="no">41</span><span></span><span>  const res = await submitOrder(cart);</span></div>
+					<div class="ln del"><span class="no">42</span><span class="c-del">−</span><span>  if (!res.ok) throw res.error;</span></div>
+					<div class="ln add"><span class="no">42</span><span class="c-add">+</span><span>  if (!res.ok) return retry(() =&gt; submitOrder(cart), {</span></div>
+					<div class="ln add"><span class="no">43</span><span class="c-add">+</span><span>    <span class="c-p">maxAttempts: 3</span>,</span></div>
+					<div class="ln add"><span class="no">44</span><span class="c-add">+</span><span>    <span class="c-p">jitter: "full"</span>,</span></div>
+					<div class="ln add"><span class="no">45</span><span class="c-add">+</span><span>  });</span></div>
+					<div class="cmt"><div class="who"><b>you</b> · line 42<span class="tag">ADDRESSED BY CLAUDE</span></div>Cap retries at 3 and add jitter.</div>
+					<div class="ln"><span class="no">46</span><span></span><span>  return res.order;</span></div>
+				</div>
+			</div>
+		</div>
+		<div class="integ">
+			<span>Optional integrations</span>
+			<span><a class="lnk" href="https://github.com/ai-creed/ai-cortex">ai-cortex ↗</a>  Project memory</span>
+			<span><a class="lnk" href="https://github.com/ai-creed/ai-whisper">ai-whisper ↗</a>  Agent workflows</span>
+		</div>
+	</section>
+
+	<!-- 4. Insights -->
+	<section class="sec" id="insights">
+		<div class="sec-h"><div><div class="eyebrow">Insights</div><h2>Track agent spend and limits.</h2><p class="lede">Cost estimates from local token logs.</p></div></div>
+		<div class="box ins">
+			<div class="ins-top">
+				<div><div class="k">Estimated spend · orbit-shop</div><div class="v">$38.40</div></div>
+				<span class="seg"><span class="on">Last 7 days</span></span>
+			</div>
+			<div class="spend"><i style="flex:52;background:var(--provider-claude)"></i><i style="flex:28;background:var(--provider-codex)"></i><i style="flex:14;background:var(--provider-cursor)"></i><i style="flex:6;background:var(--provider-antigravity)"></i></div>
+			<div class="leg">
+				<span><i style="background:var(--provider-claude)"></i>Claude Code <b>$19.97</b></span>
+				<span><i style="background:var(--provider-codex)"></i>Codex <b>$10.75</b></span>
+				<span><i style="background:var(--provider-cursor)"></i>Cursor <b>$5.38</b></span>
+				<span><i style="background:var(--provider-antigravity)"></i>Antigravity <b>$2.30</b></span>
+			</div>
+			<div class="alert"><span class="dot"></span>Codex is at 82% of its 5-hour limit.<span class="m">Resets in 1h 12m</span></div>
+		</div>
+	</section>
+
+	<!-- 5. Phingoo Mobile -->
+	<section class="sec" id="mobile">
+		<div class="mobile">
+			<div class="copy">
+				<span class="pill"><span class="dot"></span>Coming soon to iOS and Android</span>
+				<h2>Phingoo Mobile.</h2>
+				<p class="lede">Answer agents from your phone while they run on your computer.</p>
+			</div>
+			<div class="phone">
+				<div class="scr">
+					<div class="top"><span>9:41</span><span>orbit-shop</span></div>
+					<div class="row-wt k"><span class="dot"></span><span class="nm">feat/retry</span><span class="r">claude</span></div>
+					<div class="q">
+						<div class="h"><span class="dot"></span>docs/api · codex</div>
+						<div>Which client should the examples use?</div>
+						<div class="opts"><span class="on">1  fetch</span><span>2  axios</span></div>
+					</div>
+					<div class="row-wt d"><span class="dot"></span><span class="nm">fix/badge</span><span class="r">ready</span></div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- FAQ: the questions people have right before installing; the full set lives on /support -->
+	<section class="sec" id="faq">
+		<div class="faq">
+			<div><div class="eyebrow">FAQ</div><h2>Before you install.</h2><a class="lnk more-q" href="support.html">More on the support page →</a></div>
+			<div class="qa">
+				<details><summary>Is Phingoo free?</summary><div class="a">Yes. The source is on GitHub under FSL-1.1-ALv2. Each release becomes Apache 2.0 two years after it ships.</div></details>
+				<details><summary>What do I need?</summary><div class="a">Git and at least one agent CLI: Claude Code, Codex, Cursor or Antigravity. Phingoo runs the agents you already use, signed in with your own accounts.</div></details>
+				<details><summary>Does my code leave my computer?</summary><div class="a">Not through Phingoo. Your agents talk to their own providers, as they do without Phingoo. Phingoo has no analytics and no crash reporting. <a class="lnk" href="privacy.html">Privacy</a></div></details>
+				<details><summary>Which platforms?</summary><div class="a">macOS on Apple Silicon and Intel, and Windows on x64 and arm64. No Linux build yet.</div></details>
+				<details><summary>Does it replace my editor?</summary><div class="a">No. Phingoo runs agents and lets you review their diffs. Keep your editor for writing code.</div></details>
+			</div>
+		</div>
+	</section>
+
+	<!-- Principles, as one line of facts -->
+	<div class="facts-line">
+		<span>Insights stored locally</span>
+		<span>Source available · FSL-1.1-ALv2</span>
+	</div>
+
+	<!-- 6. Download -->
+	<section class="sec" id="download" style="padding-top:72px">
+		<div class="sec-h"><div><div class="eyebrow">Download</div><h2>Get Phingoo.</h2><p class="lede">v2.1.0 · <a class="lnk" href="https://github.com/ai-creed/phingoo/releases">What's new</a></p></div></div>
+		<div class="dl">
+			<div><h3>Phingoo</h3><p class="why">Requires Git and an agent CLI.</p></div>
+			<div>
+				<div class="rows">
+					<div class="row" data-os="mac"><span class="os">macOS<span class="here">Your platform</span><small>Universal · Apple Silicon and Intel · signed</small></span><a class="sb" href="#">Download</a></div>
+					<div class="row" data-os="windows-x64"><span class="os">Windows x64<span class="here">Your platform</span><small>Installer · updates automatically</small></span><a class="sb" href="#">Download</a></div>
+					<div class="row" data-os="windows-arm64"><span class="os">Windows arm64<span class="here">Your platform</span><small>Zip · updates manually</small></span><a class="sb" href="#">Download</a></div>
+				</div>
+				<p class="note">No Linux build yet · <a class="lnk" href="support.html#windows">Windows install help</a></p>
+			</div>
+		</div>
+	</section>
+
+	<!-- 7. Footer -->
+	<footer class="foot">
+		<div class="foot-in">
+			<div><a class="brand" href="#"><img src="phingoo-mark-light.png" alt="">Phingoo</a><p class="made">Made by ai-creed<br><a class="lnk" href="https://github.com/ai-creed/phingoo/blob/master/LICENSE">Source available · FSL-1.1-ALv2</a></p></div>
+			<div class="col"><div class="col-h">Product</div><a href="#download">Download</a><a href="#mobile">Mobile</a><a href="https://github.com/ai-creed/phingoo/releases">Releases</a></div>
+			<div class="col"><div class="col-h">Help</div><a href="https://github.com/ai-creed/phingoo">GitHub</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></div>
+			<div class="col"><div class="col-h">Company</div><a href="https://ai-creed.dev">ai-creed</a></div>
+		</div>
+		<div class="foot-bot"><span>© 2026 ai-creed</span><span>phingoo.app</span></div>
+	</footer>
+
+<script>
+	// Platform pick. ?os=mac|windows|mobile|other and ?arch=x64|arm64 override detection for previewing.
+	const q = new URLSearchParams(location.search);
+	const ua = navigator.userAgent;
+	const os = q.get("os") || (/Android|iPhone|iPad/.test(ua) ? "mobile" : /Windows/.test(ua) ? "windows" : /Macintosh|Mac OS X/.test(ua) ? "mac" : "other");
+	const dl = document.getElementById("dl");
+	document.getElementById("dl-label").textContent = { mac: "Download for macOS", windows: "Download for Windows", mobile: "Desktop downloads", other: "See downloads" }[os];
+	if (os === "mobile" || os === "other") dl.href = "#download";
+	const sep = '<span class="sep">·</span>';
+	const meta = ["v2.1.0", '<a class="lnk" href="https://github.com/ai-creed/phingoo/releases">What\'s new</a>'];
+	if (os === "mac") meta.push('<a class="lnk" href="#download">Windows</a>');
+	if (os === "windows") meta.push('<a class="lnk" href="#download">macOS</a>');
+	if (os !== "other") meta.push('<a class="lnk" href="#mobile">Mobile coming soon</a>');
+	document.getElementById("meta").innerHTML = meta.join(sep);
+	const markRow = key => document.querySelectorAll(".row[data-os]").forEach(r => r.classList.toggle("hl", r.dataset.os === key));
+	if (os === "mac") markRow("mac");
+	// The user agent string can't tell Windows x64 from arm64. Only Chromium's client hints can, so
+	// until the architecture is known no Windows row is marked and the hero button goes to the table.
+	if (os === "windows") {
+		dl.href = "#download";
+		const pick = arch => { if (!arch) return; markRow("windows-" + arch); dl.href = "#"; };
+		const forced = q.get("arch");
+		if (forced) pick(forced);
+		else navigator.userAgentData?.getHighEntropyValues(["architecture", "bitness"])
+			.then(v => pick(v.architecture === "arm" ? "arm64" : v.architecture === "x86" && v.bitness === "64" ? "x64" : null))
+			.catch(() => {});
+	}
+
+	// App mock. Each worktree has its own agent and terminal buffer; only the selected one is shown.
+	const WT = [
+		{ br: "feat/retry", task: "Retry failed checkout calls", ag: "claude", s: "working", buf: [
+			"<span class=p>feat/retry %</span> claude", "<span class=m>Reading src/checkout.ts</span>", "Adding retry with backoff to submitOrder()", "<span class=m>Editing src/checkout.ts</span>"] },
+		{ br: "docs/api", task: "Write API usage examples", ag: "codex", s: "waiting", buf: [
+			"<span class=p>docs/api %</span> codex", "<span class=m>Scanning routes in src/api/</span>", "Drafting examples for /cart and /checkout", "", "<span class=q>? Which client should the examples use?</span>", "<span class=q>  1) fetch   2) axios</span>"] },
+		{ br: "fix/badge", task: "Cap the cart badge at 99", ag: "cursor", s: "ready", buf: [
+			"<span class=p>fix/badge %</span> cursor-agent", "<span class=m>Editing src/cart-badge.ts</span>", "const BADGE_MAX = 99;", "<span class=ok>✓ 14 tests passed</span>"] },
+	];
+	const INIT = JSON.stringify(WT);
+	let wt = JSON.parse(INIT), sel = 1;
+	const label = s => s === "waiting" ? "waiting on you" : s;
+	function render() {
+		document.getElementById("tree").innerHTML = wt.map((w, i) => `
+			<div class="wt${i === sel ? " sel" : ""}" data-s="${w.s}">
+				<div class="b"><span class="dot"></span><span class="n">${w.br}</span><span class="ag-in">${w.ag}</span><span class="badge need">NEEDS YOU</span><span class="badge rdy">READY</span></div>
+				<div class="task">${w.task}</div>
+				<div class="s">${w.ag} · ${label(w.s)}</div>
+			</div>`).join("");
+		const w = wt[sel];
+		document.getElementById("bar-br").textContent = w.br;
+		document.getElementById("bar-ag").innerHTML = `<svg class="mk" style="width:12px;height:12px;color:var(--provider-${w.ag})"><use href="#i-${w.ag}"/></svg>${w.ag}`;
+		document.getElementById("bar-ch").textContent = w.s === "ready" ? "2 changed" : "1 changed";
+		const term = document.getElementById("term");
+		term.innerHTML = w.buf.join("\n") + "\n<span class='cur'></span>";
+		term.scrollTop = term.scrollHeight;
+	}
+	const add = (i, l) => { wt[i].buf.push(l); render(); };
+	const set = (i, s) => { wt[i].s = s; render(); };
+
+	// Opens on the payoff (working, waiting, ready all visible), then plays the answer and the finish.
+	const steps = [
+		[2800, () => add(1, "<span class=p>›</span> 1")],
+		[300, () => set(1, "working")],
+		[800, () => add(1, "Using fetch. Writing docs/api.md")],
+		[1000, () => add(1, "<span class=m>Editing docs/api.md</span>")],
+		[900, () => add(0, "<span class=ok>✓ Retries capped at 3 with jitter</span>")],
+		[200, () => set(0, "ready")],
+		[1400, () => { sel = 0; render(); }],
+		[2600, () => { wt = JSON.parse(INIT); sel = 1; render(); }],
+	];
+	render();
+	const still = q.get("frame") === "still" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+	async function loop() {
+		for (const [ms, fn] of steps) { await new Promise(r => setTimeout(r, ms)); fn(); }
+		loop();
+	}
+	if (!still) loop();
+</script>
+</body>
+</html>
