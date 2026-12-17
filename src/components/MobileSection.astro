@@ -1,0 +1,78 @@
+---
+import type { MobileView } from "../lib/mobile";
+
+interface Props {
+	view: MobileView;
+}
+
+const { view } = Astro.props;
+const BADGES = {
+	ios: {
+		src: "/badges/app-store.svg",
+		alt: "Download on the App Store",
+		width: 120,
+		height: 40,
+	},
+	// Google's PNG carries its own padding, so it is drawn taller to match Apple's badge.
+	android: {
+		src: "/badges/google-play.png",
+		alt: "Get it on Google Play",
+		width: 155,
+		height: 60,
+	},
+} as const;
+---
+
+<section class="sec" id="mobile">
+	<div class="mobile">
+		<div class="copy">
+			{view.pill && (
+				<span class="pill">
+					<span class="dot" />
+					{view.pill}
+				</span>
+			)}
+			<h2>Phingoo Mobile.</h2>
+			<p class="lede">
+				Answer agents from your phone while they run on your computer.
+			</p>
+			{view.badges.length > 0 && (
+				<div class="badges">
+					{view.badges.map((badge) => (
+						<a href={badge.href}>
+							<img {...BADGES[badge.store]} />
+						</a>
+					))}
+				</div>
+			)}
+		</div>
+		<div class="phone">
+			<div class="scr">
+				<div class="top">
+					<span>9:41</span>
+					<span>orbit-shop</span>
+				</div>
+				<div class="row-wt k">
+					<span class="dot"></span>
+					<span class="nm">feat/retry</span>
+					<span class="r">claude</span>
+				</div>
+				<div class="q">
+					<div class="h">
+						<span class="dot"></span>docs/api · codex
+					</div>
+					<div>Which client should the examples use?</div>
+					<div class="opts">
+						<span class="on">1 fetch</span>
+						<span>2 axios</span>
+					</div>
+				</div>
+				<div class="row-wt d">
+					<span class="dot"></span>
+					<span class="nm">fix/badge</span>
+					<span class="r">ready</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

@@ -1,0 +1,67 @@
+---
+import { initialState } from "../lib/hero-mock";
+
+const { worktrees, selected } = initialState();
+const current = worktrees[selected];
+const statusText = (s: string) => (s === "waiting" ? "waiting on you" : s);
+const term = `${current.lines.join("\n")}\n<span class="cur"></span>`;
+const usage = [4, 7, 6, 11, 9, 16];
+---
+
+<div class="stage">
+	<div
+		class="win"
+		role="img"
+		aria-label="Phingoo with three worktrees, one agent each; the selected worktree's terminal is open"
+	>
+		<aside class="side">
+			<div class="side-h">WORKSPACE</div>
+			<div class="repo">
+				<span class="glyph">⎇</span>orbit-shop
+			</div>
+			<div class="tree" id="tree">
+				{worktrees.map((w, i) => (
+					<div class:list={["wt", { sel: i === selected }]} data-s={w.status}>
+						<div class="b">
+							<span class="dot" />
+							<span class="n">{w.branch}</span>
+							<span class="ag-in">{w.agent}</span>
+							<span class="badge need">NEEDS YOU</span>
+							<span class="badge rdy">READY</span>
+						</div>
+						<div class="task">{w.task}</div>
+						<div class="s">
+							{w.agent} · {statusText(w.status)}
+						</div>
+					</div>
+				))}
+			</div>
+		</aside>
+		<div class="main">
+			<div class="bar">
+				<span class="br" id="bar-br">
+					{current.branch}
+				</span>
+				<span class="chip agent" id="bar-ag">
+					<svg
+						class="mk"
+						style={`width:12px;height:12px;color:var(--provider-${current.agent})`}
+					>
+						<use href={`#i-${current.agent}`} />
+					</svg>
+					{current.agent}
+				</span>
+				<span class="chip" id="bar-ch">
+					{current.status === "ready" ? "2 changed" : "1 changed"}
+				</span>
+				<span class="usage">
+					{usage.map((h) => (
+						<i style={`height:${h}px`} />
+					))}
+				</span>
+				<span>$4.12 today</span>
+			</div>
+			<div class="term" id="term" set:html={term} />
+		</div>
+	</div>
+</div>

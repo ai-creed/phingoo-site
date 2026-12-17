@@ -1,5 +1,48 @@
 ---
 import Base from "../layouts/Base.astro";
+import "../styles/home.css";
+import DownloadSection from "../components/DownloadSection.astro";
+import Faq from "../components/Faq.astro";
+import Hero from "../components/Hero.astro";
+import MobileSection from "../components/MobileSection.astro";
+import { homeFaq } from "../content/faq";
+import { mobileView } from "../lib/mobile";
+import { getRelease } from "../lib/release";
+import { siteConfig } from "../site.config";
+
+const release = await getRelease();
+const mobile = mobileView(siteConfig.mobile);
+
+// The code panes use white-space: pre, so their text lives here where formatting can't reflow it.
+const moveCode =
+	'<span class="no">41</span>  const res = await submit();\n' +
+	'<span class="no">42</span> <span class="c-del">- if (!res.ok) throw res.error;</span>\n' +
+	'<span class="no">42</span> <span class="c-add">+ if (!res.ok) return retry();</span>\n' +
+	'<div class="cmt move-cmt"><div class="who"><b>you</b> · line 42</div>Cap retries at 3.</div>';
+
+const diff: { no: number; kind?: "add" | "del"; html: string }[] = [
+	{ no: 40, html: "export async function placeOrder(cart: Cart) {" },
+	{ no: 41, html: "  const res = await submitOrder(cart);" },
+	{ no: 42, kind: "del", html: "  if (!res.ok) throw res.error;" },
+	{
+		no: 42,
+		kind: "add",
+		html: "  if (!res.ok) return retry(() =&gt; submitOrder(cart), {",
+	},
+	{ no: 43, kind: "add", html: '    <span class="c-p">maxAttempts: 3</span>,' },
+	{ no: 44, kind: "add", html: '    <span class="c-p">jitter: "full"</span>,' },
+	{ no: 45, kind: "add", html: "  });" },
+	{ no: 46, html: "  return res.order;" },
+];
+const COMMENT_AFTER = 45;
+const SIGN = { add: ["c-add", "+"], del: ["c-del", "−"] } as const;
+
+const spend = [
+	{ id: "claude", name: "Claude Code", share: 52, cost: "$19.97" },
+	{ id: "codex", name: "Codex", share: 28, cost: "$10.75" },
+	{ id: "cursor", name: "Cursor", share: 14, cost: "$5.38" },
+	{ id: "antigravity", name: "Antigravity", share: 6, cost: "$2.30" },
+];
 ---
 
 <Base
@@ -7,5 +50,208 @@ import Base from "../layouts/Base.astro";
 	description="Run coding agents in parallel, each in its own Git worktree, with built-in terminals and diff review."
 	path="/"
 >
-	<main></main>
+	<main>
+		<Hero release={release} mobile={mobile} />
+
+		<section class="sec" id="how">
+			<div class="sec-h">
+				<div>
+					<div class="eyebrow">How it works</div>
+					<h2>Three moves, one window.</h2>
+				</div>
+			</div>
+			<div class="moves">
+				<div class="move">
+					<div class="vis">
+						<div class="fan">
+							<div class="src">
+								orbit-shop
+								<br />
+								<span class="c-m">main</span>
+							</div>
+							<svg viewBox="0 0 26 120">
+								<path d="M0 60 C13 60 13 18 26 18 M0 60 H26 M0 60 C13 60 13 102 26 102"></path>
+							</svg>
+							<div>
+								<div class="row-wt k">
+									<span class="dot"></span>
+									<span class="nm">feat/retry</span>
+									<span class="r">claude</span>
+								</div>
+								<div class="row-wt k">
+									<span class="dot"></span>
+									<span class="nm">docs/api</span>
+									<span class="r">codex</span>
+								</div>
+								<div class="row-wt k last">
+									<span class="dot"></span>
+									<span class="nm">fix/badge</span>
+									<span class="r">cursor</span>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="txt">
+						<h3>Start parallel tasks</h3>
+						<p>One worktree and branch per task.</p>
+					</div>
+				</div>
+				<div class="move">
+					<div class="vis">
+						<div class="row-wt k">
+							<span class="dot"></span>
+							<span class="nm">feat/retry</span>
+							<span class="r">working</span>
+						</div>
+						<div class="row-wt w">
+							<span class="dot"></span>
+							<span class="nm">docs/api</span>
+							<span class="r">needs you</span>
+						</div>
+						<div class="row-wt d">
+							<span class="dot"></span>
+							<span class="nm">fix/badge</span>
+							<span class="r">ready</span>
+						</div>
+					</div>
+					<div class="txt">
+						<h3>See who needs you</h3>
+						<p>Every agent shows working, waiting or ready.</p>
+					</div>
+				</div>
+				<div class="move">
+					<div class="vis code" set:html={moveCode} />
+					<div class="txt">
+						<h3>Review inline</h3>
+						<p>Comment on the diff. The agent fixes it.</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="sec" id="review">
+			<div class="review">
+				<div>
+					<h2 class="flush">Review changes before the PR.</h2>
+					<p class="lede">
+						Comment on any line. The agent picks it up, fixes it and closes the
+						comment.
+					</p>
+					<ul class="facts">
+						<li>Built-in MCP server.</li>
+					</ul>
+				</div>
+				<div class="box diff">
+					<div class="fh">
+						<span>src/checkout.ts</span>
+						<span>
+							<span class="c-add">+4</span> <span class="c-del">−1</span>
+						</span>
+					</div>
+					<div class="body">
+						{diff.map((line) => (
+							<>
+								<div class:list={["ln", line.kind]}>
+									<span class="no">{line.no}</span>
+									{line.kind ? (
+										<span
+											class={SIGN[line.kind][0]}
+											set:text={SIGN[line.kind][1]}
+										/>
+									) : (
+										<span />
+									)}
+									<span set:html={line.html} />
+								</div>
+								{line.no === COMMENT_AFTER && (
+									<div class="cmt">
+										<div class="who">
+											<b>you</b> · line 42
+											<span class="tag">ADDRESSED BY CLAUDE</span>
+										</div>
+										Cap retries at 3 and add jitter.
+									</div>
+								)}
+							</>
+						))}
+					</div>
+				</div>
+			</div>
+			<div class="integ">
+				<span>Optional integrations</span>
+				<span>
+					<a class="lnk" href="https://github.com/ai-creed/ai-cortex">
+						ai-cortex ↗
+					</a>{" "}
+					Project memory
+				</span>
+				<span>
+					<a class="lnk" href="https://github.com/ai-creed/ai-whisper">
+						ai-whisper ↗
+					</a>{" "}
+					Agent workflows
+				</span>
+			</div>
+		</section>
+
+		<section class="sec" id="insights">
+			<div class="sec-h">
+				<div>
+					<div class="eyebrow">Insights</div>
+					<h2>Track agent spend and limits.</h2>
+					<p class="lede">Cost estimates from local token logs.</p>
+				</div>
+			</div>
+			<div class="box ins">
+				<div class="ins-top">
+					<div>
+						<div class="k">Estimated spend · orbit-shop</div>
+						<div class="v">$38.40</div>
+					</div>
+					<span class="seg">
+						<span class="on">Last 7 days</span>
+					</span>
+				</div>
+				<div class="spend">
+					{spend.map((s) => (
+						<i style={`flex:${s.share};background:var(--provider-${s.id})`} />
+					))}
+				</div>
+				<div class="leg">
+					{spend.map((s) => (
+						<span>
+							<i style={`background:var(--provider-${s.id})`} />
+							{s.name} <b>{s.cost}</b>
+						</span>
+					))}
+				</div>
+				<div class="alert">
+					<span class="dot"></span>Codex is at 82% of its 5-hour limit.
+					<span class="m">Resets in 1h 12m</span>
+				</div>
+			</div>
+		</section>
+
+		<MobileSection view={mobile} />
+
+		<section class="sec" id="faq">
+			<div class="faq">
+				<div>
+					<div class="eyebrow">FAQ</div>
+					<h2>Before you install.</h2>
+					<a class="lnk more-q" href="/support">
+						More on the support page →
+					</a>
+				</div>
+				<Faq items={homeFaq()} />
+			</div>
+		</section>
+
+		<div class="facts-line">
+			<span>Insights stored locally</span>
+			<span>Source available · FSL-1.1-ALv2</span>
+		</div>
+
+		<DownloadSection release={release} />
+	</main>
 </Base>

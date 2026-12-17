@@ -1,0 +1,93 @@
+---
+import { heroView, type HeroData } from "../lib/hero";
+import type { MobileView } from "../lib/mobile";
+import type { PlatformKey, Release } from "../lib/release";
+import HeroMock from "./HeroMock.astro";
+
+interface Props {
+	release: Release;
+	mobile: MobileView;
+}
+
+const { release, mobile } = Astro.props;
+const urls = Object.fromEntries(
+	Object.values(release.downloads).map((d) => [d.key, d.url]),
+) as Record<PlatformKey, string>;
+const data: HeroData = {
+	version: `v${release.version}`,
+	urls,
+	mobileLink: mobile.heroLink,
+};
+// Without JavaScript the visitor's platform is unknown, so the page ships the "other" state.
+const view = heroView("other", null, data);
+// "<" escaped so no value can close the script element early.
+const heroJson = JSON.stringify(data).replaceAll("<", "\\u003c");
+const agents = [
+	{ id: "claude", name: "Claude Code" },
+	{ id: "codex", name: "Codex" },
+	{ id: "cursor", name: "Cursor" },
+	{ id: "antigravity", name: "Antigravity" },
+];
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<symbol id="i-claude" viewBox="0 0 24 24">
+		<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path>
+	</symbol>
+	<symbol id="i-codex" viewBox="0 0 24 24">
+		<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"></path>
+		<circle cx="12" cy="12" r="2.4"></circle>
+	</symbol>
+	<symbol id="i-cursor" viewBox="0 0 24 24">
+		<path d="M12 4l6.9 4v8L12 20l-6.9-4V8z"></path>
+		<path d="M12 12V4M12 12l-6.9 4M12 12l6.9 4"></path>
+	</symbol>
+	<symbol id="i-antigravity" viewBox="0 0 24 24">
+		<path d="M12 4l8 16H4z"></path>
+		<path d="M12 11v5"></path>
+	</symbol>
+</svg>
+
+<section class="hero">
+	<h1>Run coding agents in parallel.</h1>
+	<p class="sub">
+		Separate Git worktrees. <span class="nowrap">Built-in</span> terminals and
+		diff review.
+	</p>
+	<div class="cta">
+		<a class="btn" href={view.href} id="dl">
+			<span id="dl-label">{view.label}</span>
+		</a>
+		<p class="meta" id="meta">
+			{view.links.map((link, i) => (
+				<>
+					{i > 0 && <span class="sep">·</span>}
+					{link.href ? (
+						<a class="lnk" href={link.href} set:text={link.text} />
+					) : (
+						link.text
+					)}
+				</>
+			))}
+		</p>
+	</div>
+	<script
+		is:inline
+		type="application/json"
+		id="hero-data"
+		set:html={heroJson}
+	/>
+	<HeroMock />
+
+	<div class="works">
+		<span class="lbl">Works with</span>
+		{agents.map((agent) => (
+			<span class="ag">
+				<svg class="mk" style={`color:var(--provider-${agent.id})`}>
+					<use href={`#i-${agent.id}`} />
+				</svg>
+				{agent.name}
+			</span>
+		))}
+	</div>
+</section>

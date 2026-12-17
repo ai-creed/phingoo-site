@@ -1,0 +1,54 @@
+---
+import { RELEASES_PAGE, type PlatformKey, type Release } from "../lib/release";
+
+interface Props {
+	release: Release;
+}
+
+const { release } = Astro.props;
+const ORDER: PlatformKey[] = ["mac", "windows-x64", "windows-arm64"];
+const rows = ORDER.map((key) => release.downloads[key]);
+---
+
+<section class="sec" id="download">
+	<div class="sec-h">
+		<div>
+			<div class="eyebrow">Download</div>
+			<h2>Get Phingoo.</h2>
+			<p class="lede">
+				v{release.version} ·{" "}
+				<a class="lnk" href={RELEASES_PAGE}>
+					What's new
+				</a>
+			</p>
+		</div>
+	</div>
+	<div class="dl">
+		<div>
+			<h3>Phingoo</h3>
+			<p class="why">Requires Git and an agent CLI.</p>
+		</div>
+		<div>
+			<div class="rows">
+				{rows.map((d) => (
+					<div class="row" data-os={d.key}>
+						<span class="os">
+							{d.os}
+							<span class="here">Your platform</span>
+							<small>{d.detail}</small>
+						</span>
+						<a class="sb" href={d.url}>
+							Download
+						</a>
+					</div>
+				))}
+			</div>
+			<p class="note">
+				No Linux build yet ·{" "}
+				<a class="lnk" href="/support#windows">
+					Windows install help
+				</a>
+			</p>
+		</div>
+	</div>
+</section>
