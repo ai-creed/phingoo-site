@@ -1,5 +1,7 @@
 ---
+import { PRIVACY_UPDATED } from "../content/privacy";
 import Base from "../layouts/Base.astro";
+import { formatUpdated } from "../lib/dates";
 ---
 
 <Base
@@ -8,5 +10,311 @@ import Base from "../layouts/Base.astro";
 	path="/privacy"
 	current="privacy"
 >
-	<main class="wrap"></main>
+	<main class="wrap">
+		<header class="page-h">
+			<h1>Privacy</h1>
+			<p class="lede">
+				For Phingoo, Phingoo Mobile and this website. Last updated{" "}
+				{formatUpdated(PRIVACY_UPDATED)}
+			</p>
+		</header>
+
+		<div class="layout">
+			<nav class="toc" aria-label="Sections">
+				<a href="#summary">Summary</a>
+				<a href="#who">Who we are</a>
+				<a href="#local">On your computer</a>
+				<a href="#sent">What leaves your computer</a>
+				<a href="#mobile">Phingoo Mobile</a>
+				<a href="#site">This website</a>
+				<a href="#choices">Your choices</a>
+				<a href="#contact">Contact</a>
+			</nav>
+			<div class="doc">
+				<section id="summary">
+					<div class="box tldr">
+						<h2>Summary</h2>
+						<ul>
+							<li>No accounts, no analytics, no crash reports.</li>
+							<li>What Phingoo records stays on your computer.</li>
+							<li>
+								Your phone and computer talk over an end-to-end encrypted
+								channel.
+							</li>
+						</ul>
+					</div>
+				</section>
+
+				<section id="who">
+					<h2>Who we are</h2>
+					<p>
+						Phingoo is made by <strong>AI-CREED COMPANY LIMITED</strong> (Công
+						ty TNHH AI-CREED), 39/5/66 Xuan Dieu Street, Thuan Hoa Ward, Hue
+						City, Vietnam. Tax code 3301765054.
+					</p>
+				</section>
+
+				<section id="local">
+					<h2>On your computer</h2>
+					<p>
+						Phingoo keeps these files on your computer. We never receive them.
+					</p>
+					<table>
+						<thead>
+							<tr>
+								<th>What</th>
+								<th>Contents</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>Settings and workspaces</td>
+								<td>
+									Your preferences, the repositories you add, open sessions and
+									review comments.
+								</td>
+							</tr>
+							<tr>
+								<td>Usage</td>
+								<td>
+									Token counts per folder, agent and model. Phingoo reads these
+									from the logs Claude Code and Codex write, taking only the
+									model name and token counts, never prompts or replies.
+								</td>
+							</tr>
+							<tr>
+								<td>Insights</td>
+								<td>
+									When the app was open and in use, workflow runs, and the
+									repository and branch they belong to. Kept for 365 days. You
+									can turn insights off.
+								</td>
+							</tr>
+							<tr>
+								<td>Phone pairing</td>
+								<td>
+									The keys for your paired phone and its notification token,
+									encrypted with your system's keychain, and a log of what the
+									phone did.
+								</td>
+							</tr>
+							<tr>
+								<td>Logs</td>
+								<td>Diagnostic logs for troubleshooting.</td>
+							</tr>
+						</tbody>
+					</table>
+				</section>
+
+				<section id="sent">
+					<h2>What leaves your computer</h2>
+					<ul class="list">
+						<!-- prettier-ignore -->
+						<li>
+							<strong>Update checks.</strong> Phingoo downloads updates from
+							GitHub Releases. GitHub sees the request like any download, under
+							<a class="lnk" href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.
+						</li>
+						<li>
+							<strong>Phone notifications.</strong> If you pair Phingoo Mobile,
+							Phingoo asks Expo's push service to wake your phone. The request
+							holds only your phone's notification token and the fixed text
+							“Phingoo — something needs you”. Expo passes it to Apple or Google
+							to deliver. You can turn this off.
+						</li>
+						<li>
+							<strong>The relay.</strong> To reach your computer away from home,
+							Phingoo Mobile can connect through our relay at relay.phingoo.app,
+							which runs on a server we rent. You can also run your own. The
+							relay forwards encrypted messages it can't read, keeps nothing on
+							disk, and uses your IP address only in memory to limit abuse.
+						</li>
+					</ul>
+					<p>
+						Your coding agents talk to their own providers, such as Anthropic or
+						OpenAI, under those providers' terms, just as they do without
+						Phingoo. Phingoo doesn't route or read that traffic.
+					</p>
+				</section>
+
+				<section id="mobile">
+					<h2>Phingoo Mobile</h2>
+					<ul class="list">
+						<li>
+							<strong>Pairing.</strong> You scan a QR code from your computer.
+							The phone keeps its keys and the paired computer in the phone's
+							secure storage.
+						</li>
+						<li>
+							<strong>Messages.</strong> Everything between phone and computer
+							is signed and encrypted end to end, whether it goes over your
+							network, Tailscale or a relay.
+						</li>
+						<!-- prettier-ignore -->
+						<li>
+							<strong>Notifications.</strong> Your phone sends its notification
+							token to your paired computer, inside the encrypted channel. Your
+							computer passes it to Expo's push service only to wake your phone
+							(see <a class="lnk" href="#sent">What leaves your computer</a>).
+						</li>
+						<li>
+							<strong>Permissions.</strong> Camera, to scan the pairing code.
+							Notifications, to tell you when an agent needs you.
+						</li>
+						<li>
+							<strong>Control.</strong> You choose what a paired phone can do,
+							can turn off typing from it, and can unpair it at any time.
+						</li>
+					</ul>
+				</section>
+
+				<section id="site">
+					<h2>This website</h2>
+					<p>
+						phingoo.app is hosted on Cloudflare. The site sets no cookies and
+						runs no analytics.
+					</p>
+				</section>
+
+				<section id="choices">
+					<h2>Your choices</h2>
+					<ul class="list">
+						<li>
+							Turn off insights, phone notifications or typing from the phone in
+							Phingoo's settings.
+						</li>
+						<!-- prettier-ignore -->
+						<li>
+							Delete everything Phingoo stores by deleting its folders.
+							<a class="lnk" href="/support#data">See how</a>.
+						</li>
+					</ul>
+					<p>We'll post changes to this page and update the date at the top.</p>
+				</section>
+
+				<section id="contact">
+					<h2>Contact</h2>
+					<!-- prettier-ignore -->
+					<p>
+						Questions or requests about your data:
+						<a class="lnk" href="mailto:vu.phan@ai-creed.dev">vu.phan@ai-creed.dev</a>
+					</p>
+				</section>
+			</div>
+		</div>
+	</main>
 </Base>
+
+<style>
+	.page-h h1 {
+		margin-top: 0;
+	}
+	.layout {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+		gap: 56px;
+		margin-top: 48px;
+	}
+	.toc {
+		position: sticky;
+		top: 24px;
+		align-self: start;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		font-size: 13px;
+		color: var(--muted-foreground);
+	}
+	.toc a:hover {
+		color: var(--foreground);
+	}
+	.doc {
+		max-width: 72ch;
+	}
+	.tldr {
+		padding: 22px 24px;
+	}
+	.tldr ul {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin-top: 12px;
+	}
+	.tldr li {
+		display: flex;
+		gap: 10px;
+	}
+	.tldr li::before {
+		content: "✓";
+		color: var(--success);
+	}
+	.doc section {
+		margin-top: 48px;
+	}
+	.doc section:first-child {
+		margin-top: 0;
+	}
+	.doc h2 {
+		margin-bottom: 12px;
+	}
+	.doc p,
+	.doc li {
+		color: var(--muted-foreground);
+	}
+	.doc p + p,
+	.doc p + ul,
+	.doc ul + p {
+		margin-top: 10px;
+	}
+	.doc ul.list {
+		padding-left: 18px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.doc strong {
+		color: var(--foreground);
+		font-weight: 600;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+		margin-top: 12px;
+	}
+	th,
+	td {
+		text-align: left;
+		vertical-align: top;
+		padding: 10px 12px;
+		border: 1px solid var(--border);
+	}
+	th {
+		color: var(--muted-foreground);
+		font-weight: 400;
+		background: var(--card);
+	}
+	td:first-child {
+		color: var(--foreground);
+		white-space: nowrap;
+	}
+	td {
+		color: var(--muted-foreground);
+	}
+	@media (max-width: 900px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 28px;
+		}
+		.toc {
+			position: static;
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 8px 18px;
+		}
+		td:first-child {
+			white-space: normal;
+		}
+	}
+</style>

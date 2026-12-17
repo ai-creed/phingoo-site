@@ -131,7 +131,8 @@ test("nav and footer links on every page", async ({ page }) => {
 		await page.goto(url);
 		expect(await links(page, "nav.nav"), url).toEqual(navLinks(url));
 		expect(await links(page, "footer.foot"), url).toEqual(footerLinks(url));
-		await expect(page.getByText("Terms")).toHaveCount(0);
+		// A role query, because the privacy page's prose says "under those providers' terms".
+		await expect(page.getByRole("link", { name: /terms/i })).toHaveCount(0);
 	}
 });
 
