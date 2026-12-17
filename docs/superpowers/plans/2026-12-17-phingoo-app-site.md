@@ -102,7 +102,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 | Mobile config `{ios, android}`; null → "Coming soon to iOS and Android" + "Mobile coming soon" (Mobile) | 4 | unit `mobileView` both-null case | — |
 | Store URL set → official badge linked, label names the platform still to come or disappears (Mobile) | 4, 9 | unit `mobileView` ios/android/both; unit `index renders mobile state from site config` (four configs) | Shows both badges when only iOS is set |
 | Hero link becomes "Get Phingoo Mobile" → `#mobile` except `other` (Mobile) | 4 | unit `heroView` with store set, every result | `other` shows the link |
-| Switching is a one-line config change (Mobile; AC13) | 9, 10, 15 | unit `index renders mobile state from site config` (mocks only `site.config`); e2e hero expectations derived from `siteConfig`; Task 15 Step 3 one-edit run | Index hardcodes the pill text; a test pins `null` so a real store URL blocks deploy |
+| Switching is a one-line config change (Mobile; AC13) | 9, 10, 15 | unit `index renders mobile state from site config` (mocks only `site.config`); e2e hero expectations derived from `siteConfig`; Task 15 Step 2 one-edit run | Index hardcodes the pill text; a test pins `null` so a real store URL blocks deploy |
 | One FAQ source, one wording everywhere (FAQ) | 8 | unit `faq source`; e2e `faq questions match the source on both pages` | Home has "Which platforms?" |
 | Home shows the five "home" questions, collapsed, in the spec's order (FAQ) | 8, 9 | same e2e (exact list; none open) | Shows six; opens the first |
 | `/support` shows all, grouped as in support.html, "Does my code leave my computer?" in Your data replacing the old question (FAQ) | 8 | e2e `support groups match the mockup` (exact 4 groups and 15 questions in order) | Keeps "What does Phingoo send off my computer?" |
@@ -557,6 +557,8 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - `outputDir` is `${root}/out`. The reporter is `list`.
   - `webServer.command` is `astro build --outDir ${root}/dist && wrangler dev --assets ${root}/dist --port 8788 --persist-to ${root}/wr`.
   - `webServer.env` is `{ PHINGOO_RELEASE_FIXTURE: "tests/fixtures/release-v2.1.0.json", TMPDIR: root }`.
+  - `webServer.url` is `http://localhost:8788/`, so Playwright waits for the build to finish and Wrangler to listen.
+    `webServer.timeout` is `180_000`.
   - `baseURL` is `http://localhost:8788`. Only the `chromium` project runs (headless shell, no `channel`). There is no
     `globalSetup`.
 
@@ -567,6 +569,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - The value after `--assets` is exactly `/tmp/pgs-x/dist`.
     - `webServer.env.PHINGOO_RELEASE_FIXTURE` is `tests/fixtures/release-v2.1.0.json`.
     - `outputDir` is `/tmp/pgs-x/out`.
+    - `webServer.url` is `http://localhost:8788/`, the same origin as `use.baseURL`.
     - With `PGS_E2E_ROOT` unset, importing the config throws.
   - `run root is removed after success and failure` (unit): `withRunRoot` with an `fn` that writes a file and resolves
     `0` returns `0`, and the root is gone afterwards. With an `fn` that throws, it rethrows and the root is also gone.
@@ -836,7 +839,12 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - Pages: `/`, `/support`, `/privacy`, `/no-such-page`.
     - Widths: 320, 390, 901, 1080, 1440 (height 900).
     - User agents: macOS, Windows and iPhone, the same strings as Task 10. `userAgentData` is stubbed to `undefined`.
-    - Each case expects a response status of 200 (404 for `/no-such-page`) and no console errors.
+    - Each case expects a response status of 200 (404 for `/no-such-page`).
+    - Each case collects `console` errors, `pageerror` events and `requestfailed` events, plus responses with status
+      ≥ 400. It fails on any of them, with one exception: on `/no-such-page`, Chromium logs a console error for the main
+      document's own 404 ("Failed to load resource … 404" whose `location().url` is the page URL). That entry is
+      excluded. Every other entry still fails the test: script errors, failed or 4xx/5xx subresources, and any other
+      console error.
     - Each case sets `open` on every `<details>` (`no horizontal scroll with every details open`, AC7), then asserts
       `document.documentElement.scrollWidth <= window.innerWidth`.
     - That is 60 cases, generated in a loop, each with its own title. `reducedMotion: "reduce"`.
@@ -950,16 +958,24 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 
 - [ ] **Step 1: Start from a committed tree.** `git status --porcelain` prints nothing. Save the output of
   `git status --porcelain --ignored | grep -v '^!! node_modules/'` as `before` (in the session scratchpad).
-- [ ] **Step 2: Run the CI set plus workflow validation.** All of these exit 0, with the workflows from Task 13 present:
-  `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && actionlint`.
-- [ ] **Step 3: One-edit mobile switch (AC13)**
-  - Set only `mobile.ios` in `src/site.config.ts` to `https://apps.apple.com/app/id0000000000`.
-  - Run `pnpm test && pnpm build && pnpm test:e2e`. All pass.
-  - The built `dist/index.html` has the App Store badge linked to that URL, the pill "Coming soon to Android", and
+- [ ] **Step 2: One-edit mobile switch (AC13), built outside `dist/`.** Run it as one shell block. A `trap` restores
+  the source and removes the variant root on every exit, including failure:
+  ```sh
+  root=$(mktemp -d /tmp/pgs-ios-XXXXXX)
+  trap 'git checkout -- src/site.config.ts; rm -rf "$root"' EXIT
+  # set only mobile.ios in src/site.config.ts to https://apps.apple.com/app/id0000000000
+  pnpm test && pnpm exec astro build --outDir "$root/dist" && pnpm test:e2e
+  ```
+  - All pass. `pnpm test:e2e` builds into its own run root, so it never touches `dist/`.
+  - `$root/dist/index.html` has the App Store badge linked to that URL, the pill "Coming soon to Android", and
     `#hero-data` heroLink "Get Phingoo Mobile".
-  - Restore with `git checkout src/site.config.ts`.
+  - After the block, `git status --porcelain` prints nothing and the variant root is gone.
+- [ ] **Step 3: Run the CI set plus workflow validation on the restored source.** All of these exit 0, with the
+  workflows from Task 13 present:
+  `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && actionlint`.
+  - This `pnpm build` is the last write to `dist/`. `grep -r id0000000000 dist` finds nothing.
 - [ ] **Step 4: Check for leftovers (AC16).** Run the same `git status --porcelain --ignored | grep -v '^!! node_modules/'`
-  as `after`. `after` equals `before`, apart from `dist/`, which `pnpm build` makes by design. Also check: no
-  `test-results/` or `playwright-report/` that wasn't in `before`, and no `/tmp/pgs-*` folders left (`ls -d /tmp/pgs-*`
-  finds nothing).
+  as `after`. `after` equals `before`, apart from `dist/`, which Step 3's `pnpm build` makes from the real source.
+  Also check: no `test-results/` or `playwright-report/` that wasn't in `before`, and no `/tmp/pgs-*` folders left
+  (`ls -d /tmp/pgs-*` finds nothing).
 - [ ] **Step 5: Final state.** `git status --porcelain` prints nothing. Report the commands and their results.
