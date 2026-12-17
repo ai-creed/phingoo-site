@@ -46,7 +46,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 - Comments explain a non-obvious why. They never narrate the code.
 - Conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`). No Co-Authored-By trailers.
 - Before calling work done, run what CI runs: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
-  && pnpm test:e2e`, plus `actionlint`.
+&& pnpm test:e2e`, plus `actionlint`.
 
 ## Review Focus
 
@@ -68,67 +68,67 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 
 ## Coverage
 
-| Requirement | Task | Test | Rejects |
-| --- | --- | --- | --- |
-| Astro, static output; Node and pnpm match phingoo (Hosting) | 1 | `toolchain pins match phingoo` (unit, reads `package.json`, `.nvmrc`, `astro.config.mjs`) | Leaves `output: "server"` or no pnpm pin |
-| One Worker with `[assets]`; the script handles the redirects and falls through to assets (Hosting) | 5 | `wrangler.toml declares assets and the worker entry`; Worker handler tests | — |
-| No trailing slash; `drop-trailing-slash`; `404-page` (Hosting) | 5, 7 | `wrangler.toml asset handling`; e2e `trailing slash redirects to the bare path`, `unknown path shows the 404 page with status 404` | Serves `/support/` with 200; serves 404 page with status 200 |
-| Canonical URLs have no trailing slash (Hosting) | 7 | e2e `every page has its metadata` (exact canonicals) | Canonical `https://phingoo.app/support/` |
-| Pages `/`, `/support`, `/privacy`, 404 built from the mockups; AC1 | 7, 8, 9, 11 | Manual side-by-side review at 390 and 1440 (Task 12, Step 3); e2e page tests | — |
-| 404: short message, links to home, download, support (Pages) | 7 | e2e `404 page links home, download and support` | Links only home |
-| Design tokens from the mockups; only Meslo self-hosted; system mono UI (Pages rules) | 7 | `only meslo is self-hosted` (unit: no other font files under `src/`, `public/`; CSS `--font-ui` stack equals the mockup's) | Ships SF Mono or a web font |
-| Sentence case; mockup copy; new copy one short line (Pages rules) | 7–11 | Manual review (Task 12, Step 3) against mockups | — |
-| Nav: brand, How it works, Mobile, GitHub, outlined Download (Pages rules) | 7 | e2e `nav and footer links on every page` (exact link texts and hrefs, every page) | Inner pages keep `index.html#how` |
-| Footer: brand, "Made by ai-creed", license link; Product, Help, Company columns; no Terms (Pages rules) | 7 | same e2e (exact column contents, no "Terms" anywhere) | Footer of one page differs; adds Terms |
-| Each page: own title, description, canonical, OG and Twitter tags; one 1200×630 social image; favicon and apple-touch icon from phingoo marks (Pages rules; AC9) | 7 | e2e `every page has its metadata`; unit `og image is 1200×630`; e2e `favicon and touch icon load` | Two pages share a title; image tag on home only |
-| Mockup-only markers not built (Pages rules) | 7, 11 | e2e `no mockup-only markers` (no `.confirm`, no "Mockup draft", no "TO CONFIRM" on any page) | Keeps the privacy draft box |
-| No horizontal scroll from 320px up; breakpoints 900 and 1080 (Pages rules; AC7) | 12 | e2e `no horizontal scroll with every details open` (4 pages × 320, 390, 901, 1080, 1440) | Tests home only; leaves details closed |
-| Hero mock: three worktrees with agents; right side shows only the selected terminal, branch and agent in bar (Hero) | 6, 9 | unit `initial state is the payoff`; e2e `top bar shows the selected worktree` | Renders all three terminals |
-| Hero mock: payoff on load, holds ~2.8s, plays answer and finish, loops, mockup timings (Hero; AC6) | 6, 10 | unit `steps keep the mockup timings`; e2e `hero mock plays and returns to the payoff` | Shortens the hold; doesn't loop |
-| Reduced motion: payoff and no animation; read once (Hero; AC6) | 10 | e2e `reduced motion keeps the payoff for 10 seconds` (DOM equal to the payoff at every 100 ms tick from 0 to 10000, CSS animations `none`) | Stops the loop but keeps the pulsing dot; keeps looping so the DOM matches only at 0 and 10000 |
-| Terminal keeps its newest line visible (Hero) | 10 | e2e `terminal shows its newest line` (390 width, at 4000 and 5000 ms) | Scrolls only on first render |
-| Below 900px: agent next to branch, rows above terminal (Hero) | 9 | e2e `narrow hero shows agents beside branches` (390: `.ag-in` visible, sidebar above terminal) | — |
-| Decorative: `aria-label`, takes no focus (Hero) | 9 | e2e `hero mock is labelled and unfocusable` | Leaves a focusable link inside |
-| `?frame=still`, `?os=`, `?arch=` in dev builds only (Hero) | 10 | e2e `production ignores preview overrides`; manual check under `astro dev` (Task 10, Step 6) | Honours `?os=mac` in production |
-| Build-time fetch of `releases/latest`, `GITHUB_TOKEN` when present (Release) | 2 | unit `sends the token when set`, `sends no auth header without a token`, `requests the latest release URL` | — |
-| Returns version without `v`, publishedAt, htmlUrl, one download per platform with labels (Release) | 2 | unit `parses the v2.1.0 release` | Keeps the `v` |
-| Asset names per pattern (Release; AC3) | 2 | unit `picks exact asset names among decoys` | Matches `.blockmap` or `arm64.dmg` by prefix |
-| Request failure, or any of three assets missing, fails the build naming what is missing (Release; AC2) | 2 | unit `fails when the request rejects`, `fails on a non-200 answer`, `fails naming the missing mac asset`, `… windows-x64 …`, `… windows-arm64 …`, `names every missing asset` | Fails only when all are missing; message without the name |
-| Download buttons link to each `browser_download_url`; "What's new" and "Releases" to releases page (Release; AC3) | 9 | e2e `download rows link the fixture assets and show the version`; e2e nav/footer test for Releases | Links the release page instead of the file |
-| Detection order: iPhone/iPad/Android → mobile, Windows, macOS, else other (Platform) | 3 | unit `detects …` cases: macOS, Windows, iPhone, iPad, Android, Linux, unknown | Linux check before Android |
-| Windows arch rules 1–5, first match wins (Platform; AC4) | 3 | unit `windowsArch` cases listed in Task 3 | arm/32 → arm64 (the mockup's bug) |
-| Result table: hero button, links, marked row per result (Platform) | 4 | unit `heroView` cases, one per table row | Mobile result still shows "Windows" link |
-| Static "other" state before script / no JS (Platform; AC5) | 9 | e2e `home works without javascript` | Static label "Download for macOS" |
-| Mobile config `{ios, android}`; null → "Coming soon to iOS and Android" + "Mobile coming soon" (Mobile) | 4 | unit `mobileView` both-null case | — |
-| Store URL set → official badge linked, label names the platform still to come or disappears (Mobile) | 4, 9 | unit `mobileView` ios/android/both; unit `index renders mobile state from site config` (four configs) | Shows both badges when only iOS is set |
-| Hero link becomes "Get Phingoo Mobile" → `#mobile` except `other` (Mobile) | 4 | unit `heroView` with store set, every result | `other` shows the link |
-| Switching is a one-line config change (Mobile; AC13) | 9, 10, 15 | unit `index renders mobile state from site config` (mocks only `site.config`); e2e hero expectations derived from `siteConfig`; Task 15 Step 2 one-edit run | Index hardcodes the pill text; a test pins `null` so a real store URL blocks deploy |
-| One FAQ source, one wording everywhere (FAQ) | 8 | unit `faq source`; e2e `faq questions match the source on both pages` | Home has "Which platforms?" |
-| Home shows the five "home" questions, collapsed, in the spec's order (FAQ) | 8, 9 | same e2e (exact list; none open) | Shows six; opens the first |
-| `/support` shows all, grouped as in support.html, "Does my code leave my computer?" in Your data replacing the old question (FAQ) | 8 | e2e `support groups match the mockup` (exact 4 groups and 15 questions in order) | Keeps "What does Phingoo send off my computer?" |
-| Native `<details>`/`<summary>` work without JS (FAQ; AC5) | 8, 9 | e2e `home works without javascript` (toggle) and `support faq toggles without javascript` | — |
-| `#windows` anchor; home "Windows install help" → `/support#windows` (FAQ) | 8, 9 | e2e `windows help link lands on the open SmartScreen answer` | Anchor on the group, not the question |
-| Privacy content from privacy.html stating only the listed facts plus the listed controls (Privacy; AC14) | 11 | unit `privacy page states the settled facts` (each fact), `privacy lists are exact`, `website paragraph is exact` | Drops the relay line; keeps "If that changes, we'll update this page first" |
-| Copy exceptions: no "sell or share", no email line, two-step token flow (Privacy; AC14) | 11 | unit `privacy applies the copy exceptions` | Keeps "sent only to your computer" |
-| "Last updated" from explicit `updated` date shown as "18 December 2026" (Privacy; AC14) | 11 | unit `formats the updated date`; unit `privacy shows the updated date from source` | Uses build time |
-| Redirect table: statuses and targets (Redirects; AC10) | 5 | unit `redirects …` one test per source, both slash forms | phingoo.dev → 301 |
-| Query strings dropped from every redirect target (Redirects; AC10) | 5 | unit `drops the query from every redirect` (every table source with `?ref=old`) | Keeps the query on www |
-| ai-creed.dev: redirect only on the six exact paths; others to origin with `fetch(request)`, never assets (Redirects; AC10) | 5 | unit `passes unlisted ai-creed paths to the origin` (`/projects/phingoo-tools`, `/projects/phingoo/notes`, `/projects/ai-14allx`, `/projects/ai-xavier-2`, `/`) | Prefix match redirects `/projects/phingoo-tools` |
-| phingoo.app requests go to assets (Redirects; AC10) | 5 | unit `phingoo.app goes to assets`, including `/projects/phingoo` on phingoo.app | — |
-| Routes list (owner applies) | 14 | Runbook lists the exact six route patterns and custom domain; manual check | — |
-| `ci.yml` on PRs and pushes with the seven checks (Rebuilds) | 13 | unit `ci runs the shared checks on pull requests and pushes`; `checks action runs the seven checks in order` | Skips e2e |
-| `deploy.yml` three triggers, same checks then `wrangler deploy`, two secrets (Rebuilds; AC11) | 13 | unit `deploy triggers`, `deploy runs the checks before wrangler deploy`, `deploy uses the two cloudflare secrets` | Deploys in a job that doesn't need the checks |
-| One concurrency group, `cancel-in-progress: false` (Rebuilds; AC11) | 13 | unit `deploy queues and never cancels` | `cancel-in-progress: true` |
-| Every run checks out `master` tip in the group, checks, builds and deploys that revision, logs SHA (Rebuilds; AC11) | 13 | unit `deploy checks out master, not the trigger sha`; `deploy deploys dist built by the checks` | `ref: ${{ github.sha }}`; rebuilds after e2e from fixture |
-| phingoo `release.yml` change, removals, token scope (AC12; Decision 5) | 14 | Out of this repo (spec Scope). Runbook gives the owner the exact steps and the step snippet | — |
-| ai-creed.dev launch-day changes; launch order (spec) | 14 | Owner work. Runbook restates them | — |
-| AC8: at 1440×900, "Works with" row fully inside first screen | 9 | e2e `works with row is above the fold at 1440×900` | — |
-| AC15: lint and format baseline, source only, in CI | 1, 13 | unit `prettier and editorconfig follow the baseline`; unit `formatting ignores build output and mockups`; CI composite runs lint and format check | Formats `dist/` or the mockups |
-| AC16: tests leave no files behind | 1, 7, 15 | unit `temp root is created and removed`; unit `run root is removed after success and failure`, `cleans only paths the run created`; Task 15 `git status --porcelain --ignored` identical before and after the test runs | Leaves `test-results/.last-run.json`; deletes a `.wrangler/` that existed before the run |
-| Caching: HTML not cached long (Left to builder) | 7 | e2e `html revalidates, hashed assets are immutable` | — |
-| Verification list, local set (spec Verification) | 15 | Task 15 runs the CI set plus actionlint on the committed tree | — |
-| Preview: each page at the five widths with macOS, Windows and iPhone UAs (spec Verification) | 12 | e2e `preview: <page> at <width> as <ua>` (4 pages × 5 widths × 3 UAs, against `wrangler dev`) | Checks home only; one UA |
-| Live-domain checks (spec Verification) | 14 | Runbook holds them for the owner | — |
+| Requirement                                                                                                                                                      | Task        | Test                                                                                                                                                                                                                    | Rejects                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Astro, static output; Node and pnpm match phingoo (Hosting)                                                                                                      | 1           | `toolchain pins match phingoo` (unit, reads `package.json`, `.nvmrc`, `astro.config.mjs`)                                                                                                                               | Leaves `output: "server"` or no pnpm pin                                                       |
+| One Worker with `[assets]`; the script handles the redirects and falls through to assets (Hosting)                                                               | 5           | `wrangler.toml declares assets and the worker entry`; Worker handler tests                                                                                                                                              | —                                                                                              |
+| No trailing slash; `drop-trailing-slash`; `404-page` (Hosting)                                                                                                   | 5, 7        | `wrangler.toml asset handling`; e2e `trailing slash redirects to the bare path`, `unknown path shows the 404 page with status 404`                                                                                      | Serves `/support/` with 200; serves 404 page with status 200                                   |
+| Canonical URLs have no trailing slash (Hosting)                                                                                                                  | 7           | e2e `every page has its metadata` (exact canonicals)                                                                                                                                                                    | Canonical `https://phingoo.app/support/`                                                       |
+| Pages `/`, `/support`, `/privacy`, 404 built from the mockups; AC1                                                                                               | 7, 8, 9, 11 | Manual side-by-side review at 390 and 1440 (Task 12, Step 3); e2e page tests                                                                                                                                            | —                                                                                              |
+| 404: short message, links to home, download, support (Pages)                                                                                                     | 7           | e2e `404 page links home, download and support`                                                                                                                                                                         | Links only home                                                                                |
+| Design tokens from the mockups; only Meslo self-hosted; system mono UI (Pages rules)                                                                             | 7           | `only meslo is self-hosted` (unit: no other font files under `src/`, `public/`; CSS `--font-ui` stack equals the mockup's)                                                                                              | Ships SF Mono or a web font                                                                    |
+| Sentence case; mockup copy; new copy one short line (Pages rules)                                                                                                | 7–11        | Manual review (Task 12, Step 3) against mockups                                                                                                                                                                         | —                                                                                              |
+| Nav: brand, How it works, Mobile, GitHub, outlined Download (Pages rules)                                                                                        | 7           | e2e `nav and footer links on every page` (exact link texts and hrefs, every page)                                                                                                                                       | Inner pages keep `index.html#how`                                                              |
+| Footer: brand, "Made by ai-creed", license link; Product, Help, Company columns; no Terms (Pages rules)                                                          | 7           | same e2e (exact column contents, no "Terms" anywhere)                                                                                                                                                                   | Footer of one page differs; adds Terms                                                         |
+| Each page: own title, description, canonical, OG and Twitter tags; one 1200×630 social image; favicon and apple-touch icon from phingoo marks (Pages rules; AC9) | 7           | e2e `every page has its metadata`; unit `og image is 1200×630`; e2e `favicon and touch icon load`                                                                                                                       | Two pages share a title; image tag on home only                                                |
+| Mockup-only markers not built (Pages rules)                                                                                                                      | 7, 11       | e2e `no mockup-only markers` (no `.confirm`, no "Mockup draft", no "TO CONFIRM" on any page)                                                                                                                            | Keeps the privacy draft box                                                                    |
+| No horizontal scroll from 320px up; breakpoints 900 and 1080 (Pages rules; AC7)                                                                                  | 12          | e2e `no horizontal scroll with every details open` (4 pages × 320, 390, 901, 1080, 1440)                                                                                                                                | Tests home only; leaves details closed                                                         |
+| Hero mock: three worktrees with agents; right side shows only the selected terminal, branch and agent in bar (Hero)                                              | 6, 9        | unit `initial state is the payoff`; e2e `top bar shows the selected worktree`                                                                                                                                           | Renders all three terminals                                                                    |
+| Hero mock: payoff on load, holds ~2.8s, plays answer and finish, loops, mockup timings (Hero; AC6)                                                               | 6, 10       | unit `steps keep the mockup timings`; e2e `hero mock plays and returns to the payoff`                                                                                                                                   | Shortens the hold; doesn't loop                                                                |
+| Reduced motion: payoff and no animation; read once (Hero; AC6)                                                                                                   | 10          | e2e `reduced motion keeps the payoff for 10 seconds` (DOM equal to the payoff at every 100 ms tick from 0 to 10000, CSS animations `none`)                                                                              | Stops the loop but keeps the pulsing dot; keeps looping so the DOM matches only at 0 and 10000 |
+| Terminal keeps its newest line visible (Hero)                                                                                                                    | 10          | e2e `terminal shows its newest line` (390 width, at 4000 and 5000 ms)                                                                                                                                                   | Scrolls only on first render                                                                   |
+| Below 900px: agent next to branch, rows above terminal (Hero)                                                                                                    | 9           | e2e `narrow hero shows agents beside branches` (390: `.ag-in` visible, sidebar above terminal)                                                                                                                          | —                                                                                              |
+| Decorative: `aria-label`, takes no focus (Hero)                                                                                                                  | 9           | e2e `hero mock is labelled and unfocusable`                                                                                                                                                                             | Leaves a focusable link inside                                                                 |
+| `?frame=still`, `?os=`, `?arch=` in dev builds only (Hero)                                                                                                       | 10          | e2e `production ignores preview overrides`; manual check under `astro dev` (Task 10, Step 6)                                                                                                                            | Honours `?os=mac` in production                                                                |
+| Build-time fetch of `releases/latest`, `GITHUB_TOKEN` when present (Release)                                                                                     | 2           | unit `sends the token when set`, `sends no auth header without a token`, `requests the latest release URL`                                                                                                              | —                                                                                              |
+| Returns version without `v`, publishedAt, htmlUrl, one download per platform with labels (Release)                                                               | 2           | unit `parses the v2.1.0 release`                                                                                                                                                                                        | Keeps the `v`                                                                                  |
+| Asset names per pattern (Release; AC3)                                                                                                                           | 2           | unit `picks exact asset names among decoys`                                                                                                                                                                             | Matches `.blockmap` or `arm64.dmg` by prefix                                                   |
+| Request failure, or any of three assets missing, fails the build naming what is missing (Release; AC2)                                                           | 2           | unit `fails when the request rejects`, `fails on a non-200 answer`, `fails naming the missing mac asset`, `… windows-x64 …`, `… windows-arm64 …`, `names every missing asset`                                           | Fails only when all are missing; message without the name                                      |
+| Download buttons link to each `browser_download_url`; "What's new" and "Releases" to releases page (Release; AC3)                                                | 9           | e2e `download rows link the fixture assets and show the version`; e2e nav/footer test for Releases                                                                                                                      | Links the release page instead of the file                                                     |
+| Detection order: iPhone/iPad/Android → mobile, Windows, macOS, else other (Platform)                                                                             | 3           | unit `detects …` cases: macOS, Windows, iPhone, iPad, Android, Linux, unknown                                                                                                                                           | Linux check before Android                                                                     |
+| Windows arch rules 1–5, first match wins (Platform; AC4)                                                                                                         | 3           | unit `windowsArch` cases listed in Task 3                                                                                                                                                                               | arm/32 → arm64 (the mockup's bug)                                                              |
+| Result table: hero button, links, marked row per result (Platform)                                                                                               | 4           | unit `heroView` cases, one per table row                                                                                                                                                                                | Mobile result still shows "Windows" link                                                       |
+| Static "other" state before script / no JS (Platform; AC5)                                                                                                       | 9           | e2e `home works without javascript`                                                                                                                                                                                     | Static label "Download for macOS"                                                              |
+| Mobile config `{ios, android}`; null → "Coming soon to iOS and Android" + "Mobile coming soon" (Mobile)                                                          | 4           | unit `mobileView` both-null case                                                                                                                                                                                        | —                                                                                              |
+| Store URL set → official badge linked, label names the platform still to come or disappears (Mobile)                                                             | 4, 9        | unit `mobileView` ios/android/both; unit `index renders mobile state from site config` (four configs)                                                                                                                   | Shows both badges when only iOS is set                                                         |
+| Hero link becomes "Get Phingoo Mobile" → `#mobile` except `other` (Mobile)                                                                                       | 4           | unit `heroView` with store set, every result                                                                                                                                                                            | `other` shows the link                                                                         |
+| Switching is a one-line config change (Mobile; AC13)                                                                                                             | 9, 10, 15   | unit `index renders mobile state from site config` (mocks only `site.config`); e2e hero expectations derived from `siteConfig`; Task 15 Step 2 one-edit run                                                             | Index hardcodes the pill text; a test pins `null` so a real store URL blocks deploy            |
+| One FAQ source, one wording everywhere (FAQ)                                                                                                                     | 8           | unit `faq source`; e2e `faq questions match the source on both pages`                                                                                                                                                   | Home has "Which platforms?"                                                                    |
+| Home shows the five "home" questions, collapsed, in the spec's order (FAQ)                                                                                       | 8, 9        | same e2e (exact list; none open)                                                                                                                                                                                        | Shows six; opens the first                                                                     |
+| `/support` shows all, grouped as in support.html, "Does my code leave my computer?" in Your data replacing the old question (FAQ)                                | 8           | e2e `support groups match the mockup` (exact 4 groups and 15 questions in order)                                                                                                                                        | Keeps "What does Phingoo send off my computer?"                                                |
+| Native `<details>`/`<summary>` work without JS (FAQ; AC5)                                                                                                        | 8, 9        | e2e `home works without javascript` (toggle) and `support faq toggles without javascript`                                                                                                                               | —                                                                                              |
+| `#windows` anchor; home "Windows install help" → `/support#windows` (FAQ)                                                                                        | 8, 9        | e2e `windows help link lands on the open SmartScreen answer`                                                                                                                                                            | Anchor on the group, not the question                                                          |
+| Privacy content from privacy.html stating only the listed facts plus the listed controls (Privacy; AC14)                                                         | 11          | unit `privacy page states the settled facts` (each fact), `privacy lists are exact`, `website paragraph is exact`                                                                                                       | Drops the relay line; keeps "If that changes, we'll update this page first"                    |
+| Copy exceptions: no "sell or share", no email line, two-step token flow (Privacy; AC14)                                                                          | 11          | unit `privacy applies the copy exceptions`                                                                                                                                                                              | Keeps "sent only to your computer"                                                             |
+| "Last updated" from explicit `updated` date shown as "18 December 2026" (Privacy; AC14)                                                                          | 11          | unit `formats the updated date`; unit `privacy shows the updated date from source`                                                                                                                                      | Uses build time                                                                                |
+| Redirect table: statuses and targets (Redirects; AC10)                                                                                                           | 5           | unit `redirects …` one test per source, both slash forms                                                                                                                                                                | phingoo.dev → 301                                                                              |
+| Query strings dropped from every redirect target (Redirects; AC10)                                                                                               | 5           | unit `drops the query from every redirect` (every table source with `?ref=old`)                                                                                                                                         | Keeps the query on www                                                                         |
+| ai-creed.dev: redirect only on the six exact paths; others to origin with `fetch(request)`, never assets (Redirects; AC10)                                       | 5           | unit `passes unlisted ai-creed paths to the origin` (`/projects/phingoo-tools`, `/projects/phingoo/notes`, `/projects/ai-14allx`, `/projects/ai-xavier-2`, `/`)                                                         | Prefix match redirects `/projects/phingoo-tools`                                               |
+| phingoo.app requests go to assets (Redirects; AC10)                                                                                                              | 5           | unit `phingoo.app goes to assets`, including `/projects/phingoo` on phingoo.app                                                                                                                                         | —                                                                                              |
+| Routes list (owner applies)                                                                                                                                      | 14          | Runbook lists the exact six route patterns and custom domain; manual check                                                                                                                                              | —                                                                                              |
+| `ci.yml` on PRs and pushes with the seven checks (Rebuilds)                                                                                                      | 13          | unit `ci runs the shared checks on pull requests and pushes`; `checks action runs the seven checks in order`                                                                                                            | Skips e2e                                                                                      |
+| `deploy.yml` three triggers, same checks then `wrangler deploy`, two secrets (Rebuilds; AC11)                                                                    | 13          | unit `deploy triggers`, `deploy runs the checks before wrangler deploy`, `deploy uses the two cloudflare secrets`                                                                                                       | Deploys in a job that doesn't need the checks                                                  |
+| One concurrency group, `cancel-in-progress: false` (Rebuilds; AC11)                                                                                              | 13          | unit `deploy queues and never cancels`                                                                                                                                                                                  | `cancel-in-progress: true`                                                                     |
+| Every run checks out `master` tip in the group, checks, builds and deploys that revision, logs SHA (Rebuilds; AC11)                                              | 13          | unit `deploy checks out master, not the trigger sha`; `deploy deploys dist built by the checks`                                                                                                                         | `ref: ${{ github.sha }}`; rebuilds after e2e from fixture                                      |
+| phingoo `release.yml` change, removals, token scope (AC12; Decision 5)                                                                                           | 14          | Out of this repo (spec Scope). Runbook gives the owner the exact steps and the step snippet                                                                                                                             | —                                                                                              |
+| ai-creed.dev launch-day changes; launch order (spec)                                                                                                             | 14          | Owner work. Runbook restates them                                                                                                                                                                                       | —                                                                                              |
+| AC8: at 1440×900, "Works with" row fully inside first screen                                                                                                     | 9           | e2e `works with row is above the fold at 1440×900`                                                                                                                                                                      | —                                                                                              |
+| AC15: lint and format baseline, source only, in CI                                                                                                               | 1, 13       | unit `prettier and editorconfig follow the baseline`; unit `formatting ignores build output and mockups`; CI composite runs lint and format check                                                                       | Formats `dist/` or the mockups                                                                 |
+| AC16: tests leave no files behind                                                                                                                                | 1, 7, 15    | unit `temp root is created and removed`; unit `run root is removed after success and failure`, `cleans only paths the run created`; Task 15 `git status --porcelain --ignored` identical before and after the test runs | Leaves `test-results/.last-run.json`; deletes a `.wrangler/` that existed before the run       |
+| Caching: HTML not cached long (Left to builder)                                                                                                                  | 7           | e2e `html revalidates, hashed assets are immutable`                                                                                                                                                                     | —                                                                                              |
+| Verification list, local set (spec Verification)                                                                                                                 | 15          | Task 15 runs the CI set plus actionlint on the committed tree                                                                                                                                                           | —                                                                                              |
+| Preview: each page at the five widths with macOS, Windows and iPhone UAs (spec Verification)                                                                     | 12          | e2e `preview: <page> at <width> as <ua>` (4 pages × 5 widths × 3 UAs, against `wrangler dev`)                                                                                                                           | Checks home only; one UA                                                                       |
+| Live-domain checks (spec Verification)                                                                                                                           | 14          | Runbook holds them for the owner                                                                                                                                                                                        | —                                                                                              |
 
 ## Plan decisions
 
@@ -224,12 +224,14 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 1: Project scaffold, tooling and test hygiene
 
 **Files:**
+
 - Create: `package.json`, `pnpm-lock.yaml`, `.nvmrc`, `astro.config.mjs`, `tsconfig.json`, `eslint.config.mjs`,
   `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `tests/support/temp-root.ts`, `src/env.d.ts`
 - Modify: `README.md` (commands)
 - Test: `tests/unit/toolchain.test.ts`, `tests/unit/temp-root.test.ts`, `tests/unit/formatting.test.ts`
 
 **Interfaces:**
+
 - Produces: scripts `dev`, `build` (`astro build`), `preview`, `lint` (`eslint .`), `format` (`prettier -w .`),
   `format:check` (`prettier -c .`), `typecheck` (`astro check`), `test` (`vitest run`), `test:e2e`
   (`node scripts/run-e2e.mjs`, added in Task 7).
@@ -276,19 +278,36 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 2: Release data from GitHub
 
 **Files:**
+
 - Create: `src/lib/release.ts`, `tests/fixtures/release-v2.1.0.json`
 - Test: `tests/unit/release.test.ts`
 
 **Interfaces:**
+
 - Produces:
   ```ts
   export type PlatformKey = "mac" | "windows-x64" | "windows-arm64";
-  export interface Download { key: PlatformKey; name: string; url: string; os: string; detail: string }
-  export interface Release { version: string; publishedAt: string; htmlUrl: string; downloads: Record<PlatformKey, Download> }
+  export interface Download {
+  	key: PlatformKey;
+  	name: string;
+  	url: string;
+  	os: string;
+  	detail: string;
+  }
+  export interface Release {
+  	version: string;
+  	publishedAt: string;
+  	htmlUrl: string;
+  	downloads: Record<PlatformKey, Download>;
+  }
   export const RELEASES_PAGE = "https://github.com/ai-creed/phingoo/releases";
   export class ReleaseError extends Error {}
   export function parseRelease(json: unknown): Release; // throws ReleaseError
-  export function fetchRelease(opts?: { fetch?: typeof fetch; token?: string; sleep?: (ms: number) => Promise<void> }): Promise<Release>;
+  export function fetchRelease(opts?: {
+  	fetch?: typeof fetch;
+  	token?: string;
+  	sleep?: (ms: number) => Promise<void>;
+  }): Promise<Release>;
   export function getRelease(): Promise<Release>; // memoised; fixture when PHINGOO_RELEASE_FIXTURE is set, else fetchRelease({ token: process.env.GITHUB_TOKEN })
   ```
 - The row fields `os` and `detail` take exact values:
@@ -327,25 +346,33 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     `phingoo-${v}-universal.dmg`, `phingoo-${v}-x64-Setup.exe` and `phingoo-${v}-arm64-win.zip` by strict equality.
   - Retry per Plan decision 5.
   - The error message lists each missing file with its platform key, e.g. `Latest release v2.1.0 is missing:
-    phingoo-2.1.0-arm64-win.zip (windows-arm64)`.
+phingoo-2.1.0-arm64-win.zip (windows-arm64)`.
 - [ ] **Step 4: Run the tests and see them pass**
 - [ ] **Step 5: Commit** `feat: read download data from the latest phingoo release`
 
 ### Task 3: Platform detection
 
 **Files:**
+
 - Create: `src/lib/platform.ts`
 - Test: `tests/unit/platform.test.ts`
 
 **Interfaces:**
+
 - Produces:
+
   ```ts
   export type OsResult = "mac" | "windows" | "mobile" | "other";
   export type WindowsArch = "windows-x64" | "windows-arm64" | null;
-  export interface ArchHints { architecture?: string; bitness?: string }
+  export interface ArchHints {
+  	architecture?: string;
+  	bitness?: string;
+  }
   export function detectOs(userAgent: string): OsResult;
   export function windowsArch(hints: ArchHints | null): WindowsArch;
-  export function readWindowsHints(nav: { userAgentData?: { getHighEntropyValues(k: string[]): Promise<ArchHints> } }): Promise<ArchHints | null>;
+  export function readWindowsHints(nav: {
+  	userAgentData?: { getHighEntropyValues(k: string[]): Promise<ArchHints> };
+  }): Promise<ArchHints | null>;
   ```
 
 - [ ] **Step 1: Write the failing tests** (one `it` per case)
@@ -379,23 +406,45 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 4: Mobile state, site config and hero view
 
 **Files:**
+
 - Create: `src/site.config.ts`, `src/lib/mobile.ts`, `src/lib/hero.ts`
 - Test: `tests/unit/mobile.test.ts`, `tests/unit/hero.test.ts`
 
 **Interfaces:**
+
 - Consumes: `OsResult` and `WindowsArch` (Task 3), `PlatformKey` and `RELEASES_PAGE` (Task 2).
 - Produces:
+
   ```ts
   // site.config.ts
-  export interface MobileConfig { ios: string | null; android: string | null }
-  export const siteConfig: { url: "https://phingoo.app"; mobile: MobileConfig } // both null
+  export interface MobileConfig {
+  	ios: string | null;
+  	android: string | null;
+  }
+  export const siteConfig: { url: "https://phingoo.app"; mobile: MobileConfig }; // both null
   // mobile.ts
-  export interface MobileView { badges: { store: "ios" | "android"; href: string }[]; pill: string | null; heroLink: { text: "Mobile coming soon" | "Get Phingoo Mobile"; href: "#mobile" } }
+  export interface MobileView {
+  	badges: { store: "ios" | "android"; href: string }[];
+  	pill: string | null;
+  	heroLink: { text: "Mobile coming soon" | "Get Phingoo Mobile"; href: "#mobile" };
+  }
   export function mobileView(m: MobileConfig): MobileView;
   // hero.ts
-  export interface HeroData { version: string; urls: Record<PlatformKey, string>; mobileLink: MobileView["heroLink"] }
-  export interface HeroLink { text: string; href: string | null }
-  export interface HeroView { label: string; href: string; links: HeroLink[]; markedRow: PlatformKey | null }
+  export interface HeroData {
+  	version: string;
+  	urls: Record<PlatformKey, string>;
+  	mobileLink: MobileView["heroLink"];
+  }
+  export interface HeroLink {
+  	text: string;
+  	href: string | null;
+  }
+  export interface HeroView {
+  	label: string;
+  	href: string;
+  	links: HeroLink[];
+  	markedRow: PlatformKey | null;
+  }
   export function heroView(os: OsResult, arch: WindowsArch, data: HeroData): HeroView;
   ```
 
@@ -428,10 +477,12 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 5: Redirect Worker and Wrangler config
 
 **Files:**
+
 - Create: `src/worker/route.ts`, `src/worker/index.ts`, `wrangler.toml`
 - Test: `tests/unit/worker.test.ts`, `tests/unit/wrangler-config.test.ts`
 
 **Interfaces:**
+
 - Produces:
   ```ts
   export type RouteDecision = { kind: "redirect"; status: 301 | 302; location: string } | { kind: "origin" } | { kind: "assets" };
@@ -479,16 +530,31 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 6: Hero mock steps
 
 **Files:**
+
 - Create: `src/lib/hero-mock.ts`
 - Test: `tests/unit/hero-mock.test.ts`
 
 **Interfaces:**
+
 - Produces:
   ```ts
   export type WtStatus = "working" | "waiting" | "ready";
-  export interface Worktree { branch: string; task: string; agent: "claude" | "codex" | "cursor"; status: WtStatus; lines: string[] }
-  export interface MockState { worktrees: Worktree[]; selected: number }
-  export type Action = { type: "line"; wt: number; html: string } | { type: "status"; wt: number; status: WtStatus } | { type: "select"; wt: number } | { type: "reset" };
+  export interface Worktree {
+  	branch: string;
+  	task: string;
+  	agent: "claude" | "codex" | "cursor";
+  	status: WtStatus;
+  	lines: string[];
+  }
+  export interface MockState {
+  	worktrees: Worktree[];
+  	selected: number;
+  }
+  export type Action =
+  	| { type: "line"; wt: number; html: string }
+  	| { type: "status"; wt: number; status: WtStatus }
+  	| { type: "select"; wt: number }
+  	| { type: "reset" };
   export function initialState(): MockState; // fresh copy each call
   export const STEPS: readonly (readonly [delayMs: number, action: Action])[];
   export function applyAction(state: MockState, action: Action): MockState; // pure
@@ -514,6 +580,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 7: Base layout, tokens, metadata, icons, 404 and the e2e harness
 
 **Files:**
+
 - Create:
   - `scripts/run-e2e.mjs`.
   - `src/styles/tokens.css`: `:root` tokens from the index mockup, plus `@font-face` for Meslo.
@@ -532,8 +599,9 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   `tests/unit/run-e2e.test.ts`
 
 **Interfaces:**
+
 - Produces: `Base.astro` props `{ title: string; description: string; path: "/" | "/support" | "/privacy" | "/404";
-  current?: "support" | "privacy" }`. The canonical and `og:url` are `https://phingoo.app` + path. The home path gives
+current?: "support" | "privacy" }`. The canonical and `og:url` are `https://phingoo.app` + path. The home path gives
   `https://phingoo.app/`.
 - Nav (home page uses fragment links `#how`, `#mobile`, `#download`; other pages use `/#how`, `/#mobile`,
   `/#download`):
@@ -579,7 +647,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - `og image is 1200×630`: read the PNG IHDR width and height from `public/og.png`.
   - `only meslo is self-hosted`: the only font files (`.ttf`, `.otf`, `.woff`, `.woff2`) under `src/` and `public/`
     are `src/assets/fonts/meslo-lg-m-dz-powerline-regular.ttf`. `tokens.css` sets `--font-ui` to `"SF Mono",
-    "SFMono-Regular", ui-monospace, Menlo, Monaco, monospace`.
+"SFMono-Regular", ui-monospace, Menlo, Monaco, monospace`.
   - `every page has its metadata` (e2e; for `/`, `/support`, `/privacy` and `/no-such-page`):
     - Titles and descriptions as in Plan decision 9, and the four titles are distinct.
     - `link[rel=canonical]` is exactly `https://phingoo.app/`, `…/support`, `…/privacy`, `…/404`.
@@ -610,15 +678,23 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 8: FAQ source and the support page
 
 **Files:**
+
 - Create: `src/content/faq.ts`, `src/components/Faq.astro`
 - Modify: `src/pages/support.astro` (stub from Task 7)
 - Test: `tests/unit/faq.test.ts`, `tests/e2e/support.spec.ts`
 
 **Interfaces:**
+
 - Produces:
   ```ts
   export type FaqGroup = "start" | "install" | "mobile" | "data";
-  export interface FaqItem { id: string; question: string; answerHtml: string; group: FaqGroup; home?: number /* 1-based home order */ }
+  export interface FaqItem {
+  	id: string;
+  	question: string;
+  	answerHtml: string;
+  	group: FaqGroup;
+  	home?: number; /* 1-based home order */
+  }
   export const FAQ: readonly FaqItem[]; // in support order
   export const FAQ_GROUPS: readonly { id: FaqGroup; title: string }[];
   export function homeFaq(): FaqItem[];
@@ -635,7 +711,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
       place by "Does my code leave my computer?". That item's `answerHtml` is support.html's answer to the replaced
       question, with its link pointing to `/privacy`.
     - `homeFaq().map(q => q.question)` equals `["Is Phingoo free?","What do I need?","Does my code leave my
-      computer?","Which platforms are supported?","Does it replace my editor?"]`.
+computer?","Which platforms are supported?","Does it replace my editor?"]`.
     - Question texts are unique.
   - `support groups match the mockup` (e2e): the page has 4 `section.grp` with those ids and h2 titles, containing
     5, 4, 3 and 3 `<details>` whose summaries equal `FAQ` in order. Only the first is `open`.
@@ -647,7 +723,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     `open`.
 - [ ] **Step 2: Run them and see them fail**
 - [ ] **Step 3: Write `faq.ts` with the copy from the mockups per Plan decision 6, then `Faq.astro` and `support.astro`
-  ported from support.html**
+      ported from support.html**
   - Keep the page `<style>` and the hash-open inline script (Plan decision 7).
   - Rewrite links: `index.html#…` → `/#…`, `privacy.html` → `/privacy`.
 - [ ] **Step 4: Run them and see them pass**
@@ -656,6 +732,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 9: Home page, static state
 
 **Files:**
+
 - Create: `src/styles/home.css` (the index mockup's inline styles that `base.css` lacks), `src/components/Hero.astro`,
   `src/components/HeroMock.astro`, `src/components/DownloadSection.astro`, `src/components/MobileSection.astro`,
   `public/badges/app-store.svg`, `public/badges/google-play.png`
@@ -663,6 +740,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 - Test: `tests/e2e/home.spec.ts`, `tests/unit/index-mobile.test.ts`
 
 **Interfaces:**
+
 - Consumes: `getRelease` (Task 2), `siteConfig` (Task 4), `mobileView` (Task 4), `heroView` (Task 4),
   `initialState` (Task 6), `homeFaq` and `Faq.astro` (Task 8), `Base.astro` (Task 7).
 - Produces:
@@ -697,7 +775,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - `faq questions match the source on both pages`: the home `.qa summary` texts equal `homeFaq()` questions. None is
     `open`. "More on the support page →" → `/support`.
   - `hero mock shows the payoff state without javascript`: `.wt` `data-s` values are
-    `["working","waiting","ready"]`, the second has `.sel`, and `#term` ends with "1) fetch   2) axios".
+    `["working","waiting","ready"]`, the second has `.sel`, and `#term` ends with "1) fetch 2) axios".
   - `hero mock is labelled and unfocusable`: `.win` has `role=img` and the exact `aria-label`. Pressing Tab from the
     top of the page focuses no element inside `.win` (`.win a, .win button, .win [tabindex]` count is 0).
   - `narrow hero shows agents beside branches` (390×844): `.wt .ag-in` visible for all three, and the `.side` bottom
@@ -717,11 +795,13 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 10: Home page client scripts (platform and hero mock)
 
 **Files:**
+
 - Create: `src/scripts/platform-client.ts`, `src/scripts/hero-mock-client.ts`
 - Modify: `src/components/Hero.astro`, `src/components/HeroMock.astro` (add `<script>` imports)
 - Test: `tests/e2e/platform.spec.ts`, `tests/e2e/hero-mock.spec.ts`
 
 **Interfaces:**
+
 - Consumes: `detectOs`, `windowsArch`, `readWindowsHints` (Task 3); `heroView`, `HeroData` (Task 4); `initialState`,
   `STEPS`, `applyAction` (Task 6).
 - Produces:
@@ -737,7 +817,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - The CSS `@media (prefers-reduced-motion: reduce)` sets `animation: none` on `.dot` and `.cur`.
 
 - [ ] **Step 1: Write the failing tests** (every test stubs `navigator.userAgentData` with `page.addInitScript`: to
-  `undefined`, or to a fake whose `getHighEntropyValues` resolves the given hints)
+      `undefined`, or to a fake whose `getHighEntropyValues` resolves the given hints)
   - In this file, `MOBILE` is `mobileView(siteConfig.mobile).heroLink.text`, imported from `src/`. Expectations below
     that say "Mobile coming soon" use `MOBILE`, so a store URL in the config needs no test edit (AC13).
   - `macos sees the mac download`: UA macOS → `#dl-label` "Download for macOS", href = the fixture mac URL, `#meta`
@@ -771,23 +851,25 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - At 5000 ms, the same checks pass for "Editing docs/api.md".
 - [ ] **Step 2: Run them and see them fail**
 - [ ] **Step 3: Implement both client modules and wire them in through Astro `<script>` tags (bundled, no inline
-  JSON parsing beyond `#hero-data`)**
+      JSON parsing beyond `#hero-data`)**
 - [ ] **Step 4: Run them and see them pass**
 - [ ] **Step 5: Commit** `feat: pick the visitor's download and animate the hero mock`
 - [ ] **Step 6: Manual dev check:** under `pnpm dev`, `/?os=mac`, `/?os=windows&arch=arm64` and `/?frame=still` behave
-  as in the mockup. Note the result in the task's report.
+      as in the mockup. Note the result in the task's report.
 
 ### Task 11: Privacy page
 
 **Files:**
+
 - Create: `src/content/privacy.ts`, `src/lib/dates.ts`
 - Modify: `src/pages/privacy.astro` (stub from Task 7)
 - Test: `tests/unit/privacy.test.ts`
 
 **Interfaces:**
+
 - Produces: `export const PRIVACY_UPDATED = "2026-12-18";` (ISO date) and
   `export function formatUpdated(iso: string): string;` (en-GB, UTC, `{ day: "numeric", month: "long",
-  year: "numeric" }`).
+year: "numeric" }`).
 
 - [ ] **Step 1: Write the failing tests** (render `privacy.astro` with the Astro container, as in Task 9)
   - `formats the updated date`: `formatUpdated("2026-12-18") === "18 December 2026"` and
@@ -799,7 +881,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - With `vi.mock` setting `PRIVACY_UPDATED` to `"2027-03-02"`, it reads "… Last updated 2 March 2027".
   - `privacy lists are exact`:
     - The summary `li` texts are exactly `["No accounts, no analytics, no crash reports.","What Phingoo records stays
-      on your computer.","Your phone and computer talk over an end-to-end encrypted channel."]`.
+on your computer.","Your phone and computer talk over an end-to-end encrypted channel."]`.
     - The "Your choices" `li` texts are exactly the first two mockup items. The second keeps its "See how" link, now
       `/support#data`.
     - The Phingoo Mobile `li` count is 5. The Notifications item equals Plan decision 15's text, and its link targets
@@ -832,6 +914,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 12: Responsive and preview check, visual review
 
 **Files:**
+
 - Test: `tests/e2e/responsive.spec.ts`
 
 - [ ] **Step 1: Write the tests**
@@ -864,10 +947,12 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 13: CI and deploy workflows
 
 **Files:**
+
 - Create: `.github/actions/checks/action.yml`, `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`
 - Test: `tests/unit/workflows.test.ts`
 
 **Interfaces:**
+
 - The composite action takes input `github-token`. Its steps, in order:
   1. `pnpm/action-setup@v4` (version from `packageManager`).
   2. `actions/setup-node@v4` with `node-version-file: .nvmrc`, `cache: pnpm`.
@@ -905,7 +990,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - `deploy queues and never cancels`: `concurrency.group` is non-empty, and `concurrency["cancel-in-progress"]` is
     `false` (strict).
   - `deploy checks out master, not the trigger sha`: the first step uses `actions/checkout@v4` with `with.ref ===
-    "master"`, and no step in the file references `github.sha`.
+"master"`, and no step in the file references `github.sha`.
   - `deploy runs the checks before wrangler deploy`:
     - The job has exactly one job.
     - The checks step index is lower than the index of the step whose `run` contains `wrangler deploy`.
@@ -923,6 +1008,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 ### Task 14: Owner runbook and README
 
 **Files:**
+
 - Create: `docs/owner/launch-runbook.md`
 - Modify: `README.md`
 
@@ -949,8 +1035,8 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - A note that `wrangler deploy` leaves dashboard routes alone because `wrangler.toml` declares none. Launch step 3's
     manual `workflow_dispatch` run confirms the routes survive.
 - [ ] **Step 2: Update `README.md`** with the commands (`pnpm dev`, `pnpm test`, `pnpm test:e2e`, `pnpm build`), the
-  fixture variable, how to switch Phingoo Mobile store links (`src/site.config.ts`), how to change the privacy date
-  (`src/content/privacy.ts`), and a link to the runbook.
+      fixture variable, how to switch Phingoo Mobile store links (`src/site.config.ts`), how to change the privacy date
+      (`src/content/privacy.ts`), and a link to the runbook.
 - [ ] **Step 3: Run `pnpm format:check` and see it pass**
 - [ ] **Step 4: Commit** `docs: add the owner launch runbook and update the readme`
 
@@ -959,9 +1045,9 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 **Files:** none changed (a failure is fixed in the task that owns the code and committed there).
 
 - [ ] **Step 1: Start from a committed tree.** `git status --porcelain` prints nothing. Save the output of
-  `git status --porcelain --ignored | grep -v '^!! node_modules/'` as `before` (in the session scratchpad).
+      `git status --porcelain --ignored | grep -v '^!! node_modules/'` as `before` (in the session scratchpad).
 - [ ] **Step 2: One-edit mobile switch (AC13), built outside `dist/`.** Run it as one shell block. A `trap` restores
-  the source and removes the variant root on every exit, including failure:
+      the source and removes the variant root on every exit, including failure:
   ```sh
   root=$(mktemp -d /tmp/pgs-ios-XXXXXX)
   trap 'git checkout -- src/site.config.ts; rm -rf "$root"' EXIT
@@ -973,11 +1059,11 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     `#hero-data` heroLink "Get Phingoo Mobile".
   - After the block, `git status --porcelain` prints nothing and the variant root is gone.
 - [ ] **Step 3: Run the CI set plus workflow validation on the restored source.** All of these exit 0, with the
-  workflows from Task 13 present:
-  `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && actionlint`.
+      workflows from Task 13 present:
+      `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && actionlint`.
   - This `pnpm build` is the last write to `dist/`. `grep -r id0000000000 dist` finds nothing.
 - [ ] **Step 4: Check for leftovers (AC16).** Run the same `git status --porcelain --ignored | grep -v '^!! node_modules/'`
-  as `after`. `after` equals `before`, apart from `dist/`, which Step 3's `pnpm build` makes from the real source.
-  Also check: no `test-results/` or `playwright-report/` that wasn't in `before`, and no `/tmp/pgs-*` folders left
-  (`ls -d /tmp/pgs-*` finds nothing).
+      as `after`. `after` equals `before`, apart from `dist/`, which Step 3's `pnpm build` makes from the real source.
+      Also check: no `test-results/` or `playwright-report/` that wasn't in `before`, and no `/tmp/pgs-*` folders left
+      (`ls -d /tmp/pgs-*` finds nothing).
 - [ ] **Step 5: Final state.** `git status --porcelain` prints nothing. Report the commands and their results.

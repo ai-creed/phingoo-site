@@ -3,6 +3,7 @@
 Status: approved 2026-12-18
 
 Sources:
+
 - Approved mockups: `docs/design/mockups/` in this repo (`index.html`, `support.html`, `privacy.html`, `site.css`,
   screenshots `home.png`, `home-mobile.png`, `support*.png`, `privacy*.png`, the Meslo font and the logo marks).
 
@@ -19,6 +20,7 @@ ai-creed.dev, and ai-creed is about to show a second, unrelated product (piirax)
 Play Store review right after this site launches, and both stores need a live privacy URL and support URL at submission.
 
 The site:
+
 - tells a developer what Phingoo is within the first screen and lets them download the build for their computer;
 - answers the questions people have before installing;
 - gives the stores `/privacy` and `/support`;
@@ -44,27 +46,28 @@ a commit to it. After this work, the release job only signals the site repo to r
 
 ### Repositories and hosting
 
-- New public repo `ai-creed/phingoo-site`, cloned at `~/Dev/phingoo-site`. *(my call on the name)*
+- New public repo `ai-creed/phingoo-site`, cloned at `~/Dev/phingoo-site`. _(my call on the name)_
 - Astro, static output. Node and pnpm versions match the phingoo repo.
 - Served by one Cloudflare Worker with static assets (`wrangler.toml` with an `[assets]` block pointing at Astro's
   output). The same Worker script handles the redirects below and falls through to the assets for everything else.
   piirax uses a different shape (Cloudflare Pages for the site plus a separate edge Worker for redirects); see decision 3.
 - URLs have no trailing slash (`/support`, `/privacy`); canonical URLs use that form. Assets config:
   `html_handling = "drop-trailing-slash"` (so `/support/` redirects to `/support`) and `not_found_handling = "404-page"`.
-  *(my call)*
+  _(my call)_
 - `phingoo.app` is the Worker's custom domain. phingoo.app, phingoo.dev and ai-creed.dev are all on Cloudflare DNS in the
   same account (checked 2026-12-18), so routes on all three zones can point at this Worker.
 
 ### Pages
 
-| Path | Built from | Notes |
-| --- | --- | --- |
-| `/` | `index.html` mockup | Hero, how it works, review, insights, Phingoo Mobile, FAQ, principles line, download, footer |
-| `/support` | `support.html` mockup | Contact cards, grouped questions |
-| `/privacy` | `privacy.html` mockup | Summary, sections with table of contents |
-| 404 | new | Short message, links to home, download and support, in the same look |
+| Path       | Built from            | Notes                                                                                        |
+| ---------- | --------------------- | -------------------------------------------------------------------------------------------- |
+| `/`        | `index.html` mockup   | Hero, how it works, review, insights, Phingoo Mobile, FAQ, principles line, download, footer |
+| `/support` | `support.html` mockup | Contact cards, grouped questions                                                             |
+| `/privacy` | `privacy.html` mockup | Summary, sections with table of contents                                                     |
+| 404        | new                   | Short message, links to home, download and support, in the same look                         |
 
 Rules that apply to every page:
+
 - Design tokens come from the phingoo app's `src/styles/tokens.css` `[data-theme="tui"]` values, as copied into the
   mockups. Fonts: the UI uses the system monospace stack (SF Mono where installed; it is not shipped). Only the Meslo
   terminal font is self-hosted, copied from the phingoo repo's `src/assets/fonts/`.
@@ -82,6 +85,7 @@ Rules that apply to every page:
 ### Hero app mock
 
 A self-contained script plus CSS, ported from the mockup's inline script:
+
 - The sidebar shows three worktrees (feat/retry with claude, docs/api with codex, fix/badge with cursor). The right side
   shows only the selected worktree's terminal, with its branch and agent in the top bar.
 - It renders the "payoff" state on load (working, waiting, ready all visible, docs/api selected), holds it about 2.8s,
@@ -99,14 +103,15 @@ At build time, `src/lib/release.ts` fetches `GET https://api.github.com/repos/ai
 creates non-prerelease releases, so "latest" is always the newest stable build.
 
 It returns:
+
 - `version` (tag without the `v`), `publishedAt`, `htmlUrl`;
 - one download per platform, matched by asset name:
 
-| Platform key | Asset name pattern (v2.1.0 example) | Row label |
-| --- | --- | --- |
-| `mac` | `phingoo-<v>-universal.dmg` | macOS · Universal · Apple Silicon and Intel · signed |
-| `windows-x64` | `phingoo-<v>-x64-Setup.exe` | Windows x64 · Installer · updates automatically |
-| `windows-arm64` | `phingoo-<v>-arm64-win.zip` | Windows arm64 · Zip · updates manually |
+| Platform key    | Asset name pattern (v2.1.0 example) | Row label                                            |
+| --------------- | ----------------------------------- | ---------------------------------------------------- |
+| `mac`           | `phingoo-<v>-universal.dmg`         | macOS · Universal · Apple Silicon and Intel · signed |
+| `windows-x64`   | `phingoo-<v>-x64-Setup.exe`         | Windows x64 · Installer · updates automatically      |
+| `windows-arm64` | `phingoo-<v>-arm64-win.zip`         | Windows arm64 · Zip · updates manually               |
 
 If the request fails or any of the three assets is missing, the build fails with a message naming what is missing. A
 failed build never deploys, so the previous version stays live.
@@ -117,9 +122,10 @@ Download buttons link straight to each asset's `browser_download_url`. "What's n
 ### Platform detection (client side)
 
 `src/lib/platform.ts`, pure functions with a thin browser wrapper:
+
 - Checked in this order: iPhone, iPad or Android → `mobile` (Android before anything that matches "Linux"); Windows →
   `windows`; macOS → `mac`; anything else → `other`. An iPad in desktop mode reports macOS and gets `mac`; that is
-  accepted. *(my call)*
+  accepted. _(my call)_
 - On Windows, the architecture comes from `navigator.userAgentData.getHighEntropyValues(["architecture", "bitness"])`.
   The rules apply in this order and the first match wins:
   1. Client hints unavailable or rejected → unknown.
@@ -133,13 +139,13 @@ Download buttons link straight to each asset's `browser_download_url`. "What's n
 
 What each result shows:
 
-| Result | Hero button | Hero links below the button | Download table |
-| --- | --- | --- | --- |
-| mac | "Download for macOS" → mac asset | version · What's new · Windows · Mobile coming soon | mac row marked "Your platform" |
-| windows, arch known | "Download for Windows" → that asset | version · What's new · macOS · Mobile coming soon | that row marked |
-| windows, arch unknown | "Download for Windows" → `#download` | same as above | no row marked |
-| mobile | "Desktop downloads" → `#download` | version · What's new · Mobile coming soon | no row marked |
-| other (Linux and the rest) | "See downloads" → `#download` | version · What's new | no row marked |
+| Result                     | Hero button                          | Hero links below the button                         | Download table                 |
+| -------------------------- | ------------------------------------ | --------------------------------------------------- | ------------------------------ |
+| mac                        | "Download for macOS" → mac asset     | version · What's new · Windows · Mobile coming soon | mac row marked "Your platform" |
+| windows, arch known        | "Download for Windows" → that asset  | version · What's new · macOS · Mobile coming soon   | that row marked                |
+| windows, arch unknown      | "Download for Windows" → `#download` | same as above                                       | no row marked                  |
+| mobile                     | "Desktop downloads" → `#download`    | version · What's new · Mobile coming soon           | no row marked                  |
+| other (Linux and the rest) | "See downloads" → `#download`        | version · What's new                                | no row marked                  |
 
 Before the script runs (or with scripts off), the page shows the "other" state: every link works.
 
@@ -147,12 +153,13 @@ Before the script runs (or with scripts off), the page shows the "other" state: 
 
 `src/site.config.ts` holds `mobile: { ios: string | null, android: string | null }`. While both are `null`, the site
 shows "Coming soon to iOS and Android" and the "Mobile coming soon" hero link, as in the mockup. When a store URL is set:
+
 - the Mobile section shows the official badge for that store (Apple's "Download on the App Store", Google's "Get it on
   Google Play", from their brand pages), linked to the URL, and the label names only the platform still to come, or
   disappears when both are set;
 - the hero link becomes "Get Phingoo Mobile" → `#mobile` for every result except `other`, which shows no mobile link.
-*(my call on badges and hero behaviour)*
-Switching is a one-line config change and a deploy.
+  _(my call on badges and hero behaviour)_
+  Switching is a one-line config change and a deploy.
 
 ### FAQ
 
@@ -160,7 +167,7 @@ One source file holds the questions and answers (`src/content/faq.ts` or similar
 everywhere. The home page shows the five marked "home", collapsed: "Is Phingoo free?", "What do I need?", "Does my code
 leave my computer?", "Which platforms are supported?", "Does it replace my editor?". `/support` shows all of them,
 grouped as in `support.html`, with "Does my code leave my computer?" added to "Your data" (it replaces "What does
-Phingoo send off my computer?", keeping that answer). *(my call)* Both use native `<details>`/`<summary>` so they work without JavaScript. The
+Phingoo send off my computer?", keeping that answer). _(my call)_ Both use native `<details>`/`<summary>` so they work without JavaScript. The
 Windows SmartScreen answer has the anchor `#windows`; the home download section's "Windows install help" links to
 `/support#windows`.
 
@@ -169,6 +176,7 @@ Windows SmartScreen answer has the anchor `#windows`; the home download section'
 Content as in `privacy.html`, with the exceptions below. The page states only these settled facts (traced to code at
 phingoo v2.1.0 and ai-xavier, 2026-12-18) and the user controls the mockup already describes (turning off insights,
 phone notifications and typing from the phone, unpairing, running your own relay, deleting Phingoo's folders):
+
 - No accounts, analytics or crash reporting in the desktop or phone app.
 - Local data: settings, workspaces, review comments, the usage ledger (model and token counts read from Claude Code and
   Codex logs), insights (kept 365 days, can be turned off), pairing keys (encrypted) and the phone audit log, logs.
@@ -182,6 +190,7 @@ phone notifications and typing from the phone, unpairing, running your own relay
   Vietnam, tax code 3301765054. Contact `vu.phan@ai-creed.dev`.
 
 Copy exceptions to `privacy.html` (they make promises the facts above don't cover, or contradict them):
+
 - Summary: drop "We don't sell or share your data." The other three summary lines stay.
 - Your choices: drop the line about keeping and deleting emails. The contact address stays.
 - Phingoo Mobile, Notifications: replace "Your notification token is sent only to your computer, inside the encrypted
@@ -191,26 +200,27 @@ Copy exceptions to `privacy.html` (they make promises the facts above don't cove
 
 "Last updated" comes from an `updated` date set in the privacy page's source, shown as e.g. "18 December 2026". It is set
 to the day the site goes live on phingoo.app (edited in the launch PR if the date slips) and changed only when what the
-apps collect or send changes. *(my call: an explicit date, so typo
-fixes don't move it)*
+apps collect or send changes. _(my call: an explicit date, so typo
+fixes don't move it)_
 
 ### Redirects
 
 The site's Worker answers these before serving assets:
 
-| From | To | Status |
-| --- | --- | --- |
-| `www.phingoo.app/<path>` | `https://phingoo.app/<path>` | 301 |
-| `phingoo.dev/<path>` and `www.phingoo.dev/<path>` | `https://phingoo.app/` | 302 *(my call: phingoo.dev is kept for docs later, and a 301 would stay cached in browsers)* |
-| `ai-creed.dev/projects/phingoo` and `/projects/phingoo/` | `https://phingoo.app/` | 301 |
-| `ai-creed.dev/projects/ai-14all` and with trailing slash | `https://phingoo.app/` | 301 |
-| `ai-creed.dev/projects/ai-xavier` and with trailing slash | `https://phingoo.app/#mobile` | 301 |
+| From                                                      | To                            | Status                                                                                       |
+| --------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `www.phingoo.app/<path>`                                  | `https://phingoo.app/<path>`  | 301                                                                                          |
+| `phingoo.dev/<path>` and `www.phingoo.dev/<path>`         | `https://phingoo.app/`        | 302 _(my call: phingoo.dev is kept for docs later, and a 301 would stay cached in browsers)_ |
+| `ai-creed.dev/projects/phingoo` and `/projects/phingoo/`  | `https://phingoo.app/`        | 301                                                                                          |
+| `ai-creed.dev/projects/ai-14all` and with trailing slash  | `https://phingoo.app/`        | 301                                                                                          |
+| `ai-creed.dev/projects/ai-xavier` and with trailing slash | `https://phingoo.app/#mobile` | 301                                                                                          |
 
 Query strings are dropped from every redirect target: `ai-creed.dev/projects/phingoo?ref=old` → `https://phingoo.app/`.
 
 Routing. Cloudflare route patterns can't contain a query string and an exact pattern doesn't match a request that
 carries one, so a pattern must end in `*` to catch `?ref=old`. That same `*` also catches unrelated paths that share the
 prefix, such as `/projects/phingoo-tools`. The setup handles both:
+
 - Routes: `www.phingoo.app/*`, `phingoo.dev/*`, `www.phingoo.dev/*`, and on ai-creed.dev exactly three prefix routes,
   `ai-creed.dev/projects/phingoo*`, `ai-creed.dev/projects/ai-14all*` and `ai-creed.dev/projects/ai-xavier*`. No other
   ai-creed.dev path reaches this Worker.
@@ -223,6 +233,7 @@ prefix, such as `/projects/phingoo-tools`. The setup handles both:
 ### Rebuilds on release
 
 Site repo workflows:
+
 - `ci.yml` on pull requests and pushes: install, lint, format check, typecheck, unit tests, build, Playwright tests.
 - `deploy.yml` on push to `master`, on `repository_dispatch` with type `phingoo-release`, and on `workflow_dispatch`:
   same checks, then `wrangler deploy`. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. One concurrency group
@@ -258,6 +269,7 @@ Also removed from the phingoo repo: `scripts/ci/update-ai-creed-downloads.mjs` a
 ### ai-creed.dev changes on launch day
 
 Minimal, in the ai-creed repo:
+
 - The Phingoo hero and project card link to `https://phingoo.app` instead of the project page and the download module.
 - `src/data/ai14all-downloads.ts` and its uses are removed, since nothing updates it any more.
 - `phingoo.mdx` and `ai-xavier.mdx` can stay (the Worker redirects their URLs); deleting them waits for the ai-creed
@@ -280,28 +292,28 @@ Minimal, in the ai-creed repo:
 
 ## Decision log
 
-| # | Decision | Options considered | Choice | Reason |
-| --- | --- | --- | --- | --- |
-| 1 | Where Phingoo's site lives | Keep as ai-creed project page; own site on phingoo.app | phingoo.app | ai-creed becomes a multi-product company site; Phingoo is the main product |
-| 2 | Repo | Inside phingoo repo; separate repo | Separate repo | Clearer CI/CD |
-| 3 | Hosting | GitHub Pages; Cloudflare Pages plus an edge Worker (piirax's setup); one Worker with static assets | One Worker with static assets | Domains are on Cloudflare; one deploy for pages and redirects; GitHub Pages can't redirect. Owner confirmed after learning piirax uses Pages plus an edge Worker |
-| 4 | Framework | Astro; hand-built TypeScript pages like piirax | Astro | Static output, proven on ai-creed, simple build-time data fetch |
-| 5 | How the site learns about releases | Release job pushes into site repo; site reads GitHub API at build, release job only dispatches | Build-time API + dispatch | No cross-repo commits or clones: the release job only sends a dispatch. Its token still has Contents write, the permission GitHub requires for dispatch, but on phingoo-site only (today's deploy key writes to ai-creed). The site owns its own build |
-| 6 | Hero visual | Re-recorded video; live HTML mock | Live HTML mock | Stays sharp, loads fast, no re-recording when the UI changes |
-| 7 | Redirect mechanism | Worker routes in the site repo; Cloudflare dashboard Redirect Rules | Worker routes | Redirects live in git and deploy with the site, like piirax (my recommendation, accepted) |
-| 8 | Download links | Direct GitHub asset links; counting Worker with D1 | Direct links | Nothing extra to run; GitHub already counts downloads; keeps "no analytics" simple (my recommendation, accepted) |
-| 9 | Terms page | Link ai-creed terms; short Phingoo terms; no Terms at launch | No Terms at launch | License covers the app, store agreements cover the phone app; one less legal text to review (my call; owner delegated it) |
-| 10 | Writing style | ai-creed lowercase; sentence case | Sentence case | Matches the app and store listings |
-| 11 | Headline | "Mission control for coding agents."; "Run coding agents in parallel." | "Run coding agents in parallel." | Says what it does (owner, after Codex review) |
-| 12 | Principles section | Full section; one line; cut | One line, "Insights stored locally · Source available · FSL-1.1-ALv2" | Owner kept one line; wording narrowed to checkable claims |
-| 13 | "Who it's for" section | Keep on home; move to support | Move to /support | Owner |
-| 14 | FAQ | None; /support only; short home FAQ plus full /support FAQ | Both, one source | Pre-install questions had no answer on the home page |
-| 15 | Contact | GitHub issues; email; both | Issues for bugs, `vu.phan@ai-creed.dev` for the rest | Owner |
-| 16 | Relay on the privacy page | Not offered; ai-creed relay | ai-creed relay at `relay.phingoo.app` on an owned VPS | Owner |
-| 20 | Relay address at launch | Require `relay.phingoo.app` live before launch; launch with the current address and update later | Require it live | The privacy page must be true when the stores read it (owner) |
-| 17 | phingoo.dev redirect status | 301; 302 | 302 | Domain is kept for docs later (my call) |
-| 18 | Privacy "last updated" | Build time from launch commit; last commit touching the page; explicit date in source | Explicit date | Only changes when practices change (my call) |
-| 19 | Repo name | `phingoo-site`; `phingoo.app`; `site` | `ai-creed/phingoo-site` | Plain and searchable (my call) |
+| #   | Decision                           | Options considered                                                                                 | Choice                                                                | Reason                                                                                                                                                                                                                                                 |
+| --- | ---------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Where Phingoo's site lives         | Keep as ai-creed project page; own site on phingoo.app                                             | phingoo.app                                                           | ai-creed becomes a multi-product company site; Phingoo is the main product                                                                                                                                                                             |
+| 2   | Repo                               | Inside phingoo repo; separate repo                                                                 | Separate repo                                                         | Clearer CI/CD                                                                                                                                                                                                                                          |
+| 3   | Hosting                            | GitHub Pages; Cloudflare Pages plus an edge Worker (piirax's setup); one Worker with static assets | One Worker with static assets                                         | Domains are on Cloudflare; one deploy for pages and redirects; GitHub Pages can't redirect. Owner confirmed after learning piirax uses Pages plus an edge Worker                                                                                       |
+| 4   | Framework                          | Astro; hand-built TypeScript pages like piirax                                                     | Astro                                                                 | Static output, proven on ai-creed, simple build-time data fetch                                                                                                                                                                                        |
+| 5   | How the site learns about releases | Release job pushes into site repo; site reads GitHub API at build, release job only dispatches     | Build-time API + dispatch                                             | No cross-repo commits or clones: the release job only sends a dispatch. Its token still has Contents write, the permission GitHub requires for dispatch, but on phingoo-site only (today's deploy key writes to ai-creed). The site owns its own build |
+| 6   | Hero visual                        | Re-recorded video; live HTML mock                                                                  | Live HTML mock                                                        | Stays sharp, loads fast, no re-recording when the UI changes                                                                                                                                                                                           |
+| 7   | Redirect mechanism                 | Worker routes in the site repo; Cloudflare dashboard Redirect Rules                                | Worker routes                                                         | Redirects live in git and deploy with the site, like piirax (my recommendation, accepted)                                                                                                                                                              |
+| 8   | Download links                     | Direct GitHub asset links; counting Worker with D1                                                 | Direct links                                                          | Nothing extra to run; GitHub already counts downloads; keeps "no analytics" simple (my recommendation, accepted)                                                                                                                                       |
+| 9   | Terms page                         | Link ai-creed terms; short Phingoo terms; no Terms at launch                                       | No Terms at launch                                                    | License covers the app, store agreements cover the phone app; one less legal text to review (my call; owner delegated it)                                                                                                                              |
+| 10  | Writing style                      | ai-creed lowercase; sentence case                                                                  | Sentence case                                                         | Matches the app and store listings                                                                                                                                                                                                                     |
+| 11  | Headline                           | "Mission control for coding agents."; "Run coding agents in parallel."                             | "Run coding agents in parallel."                                      | Says what it does (owner, after Codex review)                                                                                                                                                                                                          |
+| 12  | Principles section                 | Full section; one line; cut                                                                        | One line, "Insights stored locally · Source available · FSL-1.1-ALv2" | Owner kept one line; wording narrowed to checkable claims                                                                                                                                                                                              |
+| 13  | "Who it's for" section             | Keep on home; move to support                                                                      | Move to /support                                                      | Owner                                                                                                                                                                                                                                                  |
+| 14  | FAQ                                | None; /support only; short home FAQ plus full /support FAQ                                         | Both, one source                                                      | Pre-install questions had no answer on the home page                                                                                                                                                                                                   |
+| 15  | Contact                            | GitHub issues; email; both                                                                         | Issues for bugs, `vu.phan@ai-creed.dev` for the rest                  | Owner                                                                                                                                                                                                                                                  |
+| 16  | Relay on the privacy page          | Not offered; ai-creed relay                                                                        | ai-creed relay at `relay.phingoo.app` on an owned VPS                 | Owner                                                                                                                                                                                                                                                  |
+| 20  | Relay address at launch            | Require `relay.phingoo.app` live before launch; launch with the current address and update later   | Require it live                                                       | The privacy page must be true when the stores read it (owner)                                                                                                                                                                                          |
+| 17  | phingoo.dev redirect status        | 301; 302                                                                                           | 302                                                                   | Domain is kept for docs later (my call)                                                                                                                                                                                                                |
+| 18  | Privacy "last updated"             | Build time from launch commit; last commit touching the page; explicit date in source              | Explicit date                                                         | Only changes when practices change (my call)                                                                                                                                                                                                           |
+| 19  | Repo name                          | `phingoo-site`; `phingoo.app`; `site`                                                              | `ai-creed/phingoo-site`                                               | Plain and searchable (my call)                                                                                                                                                                                                                         |
 
 ## Acceptance criteria
 

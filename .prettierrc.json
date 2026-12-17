@@ -1,0 +1,17 @@
+{
+	"useTabs": true,
+	"singleQuote": false,
+	"semi": true,
+	"trailingComma": "all",
+	"plugins": ["prettier-plugin-astro"],
+	"overrides": [
+		{
+			"files": "*.astro",
+			"options": { "parser": "astro" }
+		},
+		{
+			"files": "*.md",
+			"options": { "printWidth": 120 }
+		}
+	]
+}

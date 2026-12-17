@@ -1,0 +1,9 @@
+dist
+.astro
+.wrangler
+test-results
+playwright-report
+docs/design/mockups
+pnpm-lock.yaml
+public/**/*.png
+.ai-whisper
