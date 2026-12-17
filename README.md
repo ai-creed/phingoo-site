@@ -39,8 +39,9 @@ that store's badge and the hero link becomes "Get Phingoo Mobile". Leave a value
 
 ## Privacy date
 
-The privacy page's "Last updated" date is `PRIVACY_UPDATED` in `src/content/privacy.ts` (`YYYY-MM-DD`). Change it only
-when what the apps collect or send changes, and update the page with it.
+The privacy page's "Last updated" date is `PRIVACY_UPDATED` in `src/content/privacy.ts` (`YYYY-MM-DD`). Set it to the day
+the site goes live on phingoo.app (edit it in the launch PR if the date slips). After launch, change it only when what
+the apps collect or send changes, and update the page with it.
 
 ## Deploy and launch
 

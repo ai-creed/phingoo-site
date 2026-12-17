@@ -62,7 +62,7 @@ In `ai-creed/phingoo`, `.github/workflows/release.yml`:
     tag="v$version"
     wanted="phingoo-$version-universal.dmg phingoo-$version-x64-Setup.exe phingoo-$version-arm64-win.zip"
     for _ in $(seq 1 80); do
-      names=$(gh release view "$tag" --json assets -q '.assets[].name')
+      names=$(gh release view "$tag" --json assets -q '.assets[].name') || names=""
       missing=""
       for asset in $wanted; do
         echo "$names" | grep -qx "$asset" || missing="$missing $asset"
@@ -118,17 +118,21 @@ Minimal, in `ai-creed/ai-creed`:
 
 ## Launch order
 
-0. Precondition: the relay answers at `wss://relay.phingoo.app`. The site doesn't launch before this.
-1. Create `ai-creed/phingoo-site`, build the site, deploy to the Worker's `workers.dev` address, review.
+0. Precondition: the relay answers at `wss://relay.phingoo.app` (separate relay work). The site doesn't launch before
+   this.
+1. Create `ai-creed/phingoo-site`, build the site, deploy to the Worker's `workers.dev` address, review. Set
+   `PRIVACY_UPDATED` in `src/content/privacy.ts` to the day the site goes live on phingoo.app. If the date slips, edit
+   it in the launch PR.
 2. Attach `phingoo.app` as the Worker's custom domain. Create the proxied DNS records for `www.phingoo.app`,
    `phingoo.dev` and `www.phingoo.dev`, then add their routes. Confirm all three zones are in the same Cloudflare
    account as the Worker.
 3. Merge the phingoo `release.yml` change and set `PHINGOO_SITE_DISPATCH_TOKEN`. Run the deploy workflow once by hand
    (`workflow_dispatch`) to confirm the site deploys and the routes survive. The next real release confirms the
-   dispatch.
+   dispatch. When creating the token, confirm on GitHub's "Create a repository dispatch event" docs that Contents write
+   is still the required permission (see Secrets).
 4. Same day: merge the ai-creed change and add the three ai-creed.dev routes.
 5. Run the live checks below.
-6. Submit Phingoo Mobile with `https://phingoo.app/privacy` and `https://phingoo.app/support`.
+6. Confirm `https://phingoo.app/privacy` shows the go-live date as "Last updated". Then submit Phingoo Mobile with `https://phingoo.app/privacy` and `https://phingoo.app/support`.
 
 ## Live checks
 
