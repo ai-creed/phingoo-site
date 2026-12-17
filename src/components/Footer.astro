@@ -1,0 +1,58 @@
+---
+import { RELEASES_PAGE } from "../lib/release";
+
+interface Props {
+	home: boolean;
+	current?: "support" | "privacy";
+}
+
+const { home, current } = Astro.props;
+const section = (id: string) => (home ? `#${id}` : `/#${id}`);
+const currentPage = (page: "support" | "privacy") =>
+	current === page ? "page" : undefined;
+---
+
+<footer class="foot">
+	<div class="wrap foot-in">
+		<div>
+			<a class="brand" href="/">
+				<img src="/phingoo-mark-light.png" alt="" />
+				Phingoo
+			</a>
+			<p class="made">
+				Made by ai-creed
+				<br />
+				<a
+					class="lnk"
+					href="https://github.com/ai-creed/phingoo/blob/master/LICENSE"
+				>
+					Source available · FSL-1.1-ALv2
+				</a>
+			</p>
+		</div>
+		<div class="col">
+			<div class="col-h">Product</div>
+			<a href={section("download")}>Download</a>
+			<a href={section("mobile")}>Mobile</a>
+			<a href={RELEASES_PAGE}>Releases</a>
+		</div>
+		<div class="col">
+			<div class="col-h">Help</div>
+			<a href="https://github.com/ai-creed/phingoo">GitHub</a>
+			<a href="/support" aria-current={currentPage("support")}>
+				Support
+			</a>
+			<a href="/privacy" aria-current={currentPage("privacy")}>
+				Privacy
+			</a>
+		</div>
+		<div class="col">
+			<div class="col-h">Company</div>
+			<a href="https://ai-creed.dev">ai-creed</a>
+		</div>
+	</div>
+	<div class="wrap foot-bot">
+		<span>© 2026 ai-creed</span>
+		<span>phingoo.app</span>
+	</div>
+</footer>

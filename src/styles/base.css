@@ -1,0 +1,239 @@
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+body {
+	background: var(--background);
+	color: var(--foreground);
+	font-family: var(--font-ui);
+	font-size: 14px;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+code {
+	font-family: var(--font-terminal);
+	font-size: 13px;
+	background: var(--card);
+	border: 1px solid var(--border);
+	padding: 1px 5px;
+	overflow-wrap: anywhere;
+}
+
+.nav {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 70px;
+	padding: 0 max(24px, calc((100vw - 1180px) / 2));
+	border-bottom: 1px solid var(--border);
+}
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 600;
+	font-size: 15px;
+}
+.brand img {
+	width: 26px;
+	height: 26px;
+}
+.nav-links {
+	display: flex;
+	gap: 28px;
+	align-items: center;
+	color: var(--muted-foreground);
+	font-size: 13px;
+}
+.nav-links a:hover,
+.nav-links a[aria-current] {
+	color: var(--foreground);
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	background: var(--primary);
+	color: var(--primary-foreground);
+	border: 1px solid var(--primary);
+	padding: 12px 20px;
+	font: 600 14px var(--font-ui);
+}
+.btn:hover {
+	background: var(--foreground);
+	border-color: var(--foreground);
+}
+.btn.out {
+	background: transparent;
+	color: var(--foreground);
+	border-color: var(--rail);
+	padding: 8px 14px;
+	font-size: 13px;
+}
+.btn.out:hover {
+	border-color: var(--primary);
+}
+.lnk {
+	color: var(--foreground);
+	border-bottom: 1px solid var(--rail);
+}
+.lnk:hover {
+	border-color: var(--primary);
+}
+
+.wrap {
+	width: 1180px;
+	max-width: calc(100vw - 48px);
+	margin: 0 auto;
+}
+.page-h {
+	padding: 72px 0 40px;
+}
+.eyebrow {
+	font-size: 13px;
+	color: var(--primary);
+}
+h1 {
+	font-size: 48px;
+	line-height: 1.08;
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	margin-top: 10px;
+}
+.lede {
+	margin-top: 14px;
+	color: var(--muted-foreground);
+	font-size: 16px;
+	max-width: 52ch;
+}
+h2 {
+	font-size: 24px;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+}
+.box {
+	border: 1px solid var(--border);
+	background: var(--card);
+}
+.muted {
+	color: var(--muted-foreground);
+}
+
+/* Questions: native details/summary, square +/− like the app's controls. */
+.qa {
+	border-top: 1px solid var(--border);
+}
+.qa details {
+	border-bottom: 1px solid var(--border);
+}
+.qa summary {
+	list-style: none;
+	cursor: pointer;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	padding: 16px 0;
+	font-size: 15px;
+}
+.qa summary::-webkit-details-marker {
+	display: none;
+}
+.qa summary::after {
+	content: "+";
+	flex: none;
+	width: 24px;
+	height: 24px;
+	display: grid;
+	place-items: center;
+	border: 1px solid var(--rail);
+	color: var(--muted-foreground);
+}
+.qa details[open] summary::after {
+	content: "−";
+	border-color: var(--primary);
+	color: var(--primary);
+}
+.qa summary:hover::after {
+	border-color: var(--primary);
+}
+.qa .a {
+	padding: 0 40px 18px 0;
+	color: var(--muted-foreground);
+	max-width: 70ch;
+}
+.qa .a p + p,
+.qa .a p + ul,
+.qa .a ul + p {
+	margin-top: 8px;
+}
+.qa .a ul {
+	padding-left: 18px;
+}
+.qa .a strong {
+	color: var(--foreground);
+	font-weight: 600;
+}
+
+.foot {
+	margin-top: 112px;
+	border-top: 1px solid var(--border);
+}
+.foot-in {
+	padding: 48px 0 40px;
+	display: grid;
+	grid-template-columns: 1.6fr repeat(3, 1fr);
+	gap: 32px;
+}
+.foot .col-h {
+	font-size: 13px;
+	color: var(--muted-foreground);
+	margin-bottom: 14px;
+}
+.foot .col a {
+	display: block;
+	margin-bottom: 9px;
+}
+.foot .col a:hover {
+	color: var(--primary);
+}
+.foot .made {
+	color: var(--muted-foreground);
+	margin-top: 14px;
+	font-size: 13px;
+	line-height: 1.8;
+}
+.foot-bot {
+	padding: 18px 0 32px;
+	border-top: 1px solid var(--border);
+	display: flex;
+	justify-content: space-between;
+	font-size: 12px;
+	color: var(--muted-foreground);
+}
+
+@media (max-width: 900px) {
+	.nav-links a:not(.btn) {
+		display: none;
+	}
+	.page-h {
+		padding: 48px 0 28px;
+	}
+	h1 {
+		font-size: 34px;
+	}
+	.qa .a {
+		padding-right: 0;
+	}
+	.foot-in {
+		grid-template-columns: 1fr 1fr;
+	}
+	.foot-in > :first-child {
+		grid-column: 1 / -1;
+	}
+}
