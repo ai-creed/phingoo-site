@@ -1,11 +1,16 @@
 import {
 	applyAction,
+	changedText,
 	initialState,
+	statusText,
 	STEPS,
+	termHtml,
 	type MockState,
 } from "../lib/hero-mock";
 
-const statusText = (s: string) => (s === "waiting" ? "waiting on you" : s);
+function scrollToNewest(term: HTMLElement): void {
+	term.scrollTop = term.scrollHeight;
+}
 
 function render(root: HTMLElement, state: MockState): void {
 	const { worktrees, selected } = state;
@@ -25,18 +30,18 @@ function render(root: HTMLElement, state: MockState): void {
 	root.querySelector("#bar-ag")!.innerHTML =
 		`<svg class="mk" style="width:12px;height:12px;color:var(--provider-${current.agent})">` +
 		`<use href="#i-${current.agent}"></use></svg>${current.agent}`;
-	root.querySelector("#bar-ch")!.textContent =
-		current.status === "ready" ? "2 changed" : "1 changed";
+	root.querySelector("#bar-ch")!.textContent = changedText(current.status);
 	const term = root.querySelector<HTMLElement>("#term")!;
-	term.innerHTML = `${current.lines.join("\n")}\n<span class="cur"></span>`;
-	term.scrollTop = term.scrollHeight;
+	term.innerHTML = termHtml(current.lines);
+	scrollToNewest(term);
 }
 
-// The server already rendered the payoff state, so nothing renders until the first step.
 export function mountHeroMock(
 	root: HTMLElement,
 	opts: { animate: boolean },
 ): void {
+	// The server rendered the payoff but can't scroll; on narrow screens its newest line starts below the fold.
+	scrollToNewest(root.querySelector<HTMLElement>("#term")!);
 	if (!opts.animate) return;
 	let state = initialState();
 	let step = 0;

@@ -1,10 +1,13 @@
 ---
-import { initialState } from "../lib/hero-mock";
+import {
+	changedText,
+	initialState,
+	statusText,
+	termHtml,
+} from "../lib/hero-mock";
 
 const { worktrees, selected } = initialState();
 const current = worktrees[selected];
-const statusText = (s: string) => (s === "waiting" ? "waiting on you" : s);
-const term = `${current.lines.join("\n")}\n<span class="cur"></span>`;
 const usage = [4, 7, 6, 11, 9, 16];
 ---
 
@@ -52,7 +55,7 @@ const usage = [4, 7, 6, 11, 9, 16];
 					{current.agent}
 				</span>
 				<span class="chip" id="bar-ch">
-					{current.status === "ready" ? "2 changed" : "1 changed"}
+					{changedText(current.status)}
 				</span>
 				<span class="usage">
 					{usage.map((h) => (
@@ -61,7 +64,7 @@ const usage = [4, 7, 6, 11, 9, 16];
 				</span>
 				<span>$4.12 today</span>
 			</div>
-			<div class="term" id="term" set:html={term} />
+			<div class="term" id="term" set:html={termHtml(current.lines)} />
 		</div>
 	</div>
 </div>

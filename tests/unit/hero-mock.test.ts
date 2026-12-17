@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
 	applyAction,
+	changedText,
 	initialState,
+	statusText,
 	STEPS,
+	termHtml,
 	type MockState,
 } from "../../src/lib/hero-mock";
 
@@ -86,5 +89,23 @@ describe("hero mock", () => {
 		applyAction(s, { type: "select", wt: 2 });
 		applyAction(s, { type: "reset" });
 		expect(s).toEqual(snapshot);
+	});
+
+	it("labels a status as the app does", () => {
+		expect(statusText("working")).toBe("working");
+		expect(statusText("waiting")).toBe("waiting on you");
+		expect(statusText("ready")).toBe("ready");
+	});
+
+	it("counts two changed files once ready", () => {
+		expect(changedText("working")).toBe("1 changed");
+		expect(changedText("waiting")).toBe("1 changed");
+		expect(changedText("ready")).toBe("2 changed");
+	});
+
+	it("ends the terminal with the cursor on its own line", () => {
+		expect(termHtml(["a", "<span class=m>b</span>"])).toBe(
+			'a\n<span class=m>b</span>\n<span class="cur"></span>',
+		);
 	});
 });

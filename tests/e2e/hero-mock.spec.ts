@@ -21,6 +21,31 @@ async function sample(page: Page): Promise<{ states: string[]; sel: number }> {
 	});
 }
 
+// Where the terminal line containing `text` sits relative to #term's visible box.
+async function termLine(page: Page, text: string) {
+	return page.locator("#term").evaluate((term, wanted) => {
+		const lines = (term as HTMLElement).innerText
+			.split("\n")
+			.map((l) => l.trim())
+			.filter(Boolean);
+		const walker = document.createTreeWalker(term, NodeFilter.SHOW_TEXT);
+		let node: Node | null = null;
+		for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+			if (n.textContent?.includes(wanted)) node = n;
+		}
+		const range = document.createRange();
+		if (node) range.selectNodeContents(node);
+		const line = range.getBoundingClientRect();
+		const box = term.getBoundingClientRect();
+		return {
+			last: lines.at(-1),
+			inside: !!node && line.top >= box.top && line.bottom <= box.bottom,
+			atBottom: term.scrollTop + term.clientHeight >= term.scrollHeight - 1,
+			overflows: term.scrollHeight > term.clientHeight,
+		};
+	}, text);
+}
+
 test("top bar shows the selected worktree", async ({ page }) => {
 	await openWithClock(page);
 	await expect(page.locator("#bar-br")).toHaveText("docs/api");
@@ -38,19 +63,39 @@ test("hero mock plays and returns to the payoff", async ({ page }) => {
 		JSON.stringify(s.states) === JSON.stringify(PAYOFF) && s.sel === 1;
 
 	expect(isPayoff(await sample(page))).toBe(true);
-	let readyAt: number | null = null;
-	let payoffAgainAt: number | null = null;
-	for (let t = 100; t <= 15000; t += 100) {
+	// Mockup timings: feat/retry turns ready at 6000 ms, the payoff returns at 10000 ms, and the second
+	// cycle turns feat/retry ready again at 16000 ms.
+	const readyAt: number[] = [];
+	const payoffAt: number[] = [];
+	let prev = await sample(page);
+	for (let t = 100; t <= 16100; t += 100) {
 		await page.clock.runFor(100);
 		const s = await sample(page);
-		if (readyAt === null && s.states[0] === "ready") readyAt = t;
-		else if (readyAt !== null && payoffAgainAt === null && isPayoff(s))
-			payoffAgainAt = t;
+		if (s.states[0] === "ready" && prev.states[0] !== "ready") readyAt.push(t);
+		if (isPayoff(s) && !isPayoff(prev)) payoffAt.push(t);
+		prev = s;
 	}
-	expect(readyAt).not.toBeNull();
-	expect(readyAt!).toBeLessThanOrEqual(10000);
-	expect(payoffAgainAt).not.toBeNull();
-	expect(payoffAgainAt!).toBeLessThanOrEqual(15000);
+	expect(readyAt).toEqual([6000, 16000]);
+	expect(payoffAt).toEqual([10000]);
+});
+
+test.describe("narrowest terminal", () => {
+	test.use({ viewport: { width: 320, height: 844 } });
+
+	for (const reducedMotion of ["no-preference", "reduce"] as const) {
+		test(`payoff's newest line is visible at load (${reducedMotion})`, async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion });
+			await openWithClock(page);
+			const result = await termLine(page, "1) fetch   2) axios");
+			// Guards the check itself: without overflow the line would be visible with no scrolling.
+			expect(result.overflows).toBe(true);
+			expect(result.last).toBe("1) fetch   2) axios");
+			expect(result.inside).toBe(true);
+			expect(result.atBottom).toBe(true);
+		});
+	}
 });
 
 test.describe("reduced motion", () => {
@@ -90,26 +135,7 @@ test.describe("narrow terminal", () => {
 		] as const) {
 			await page.clock.runFor(at - elapsed);
 			elapsed = at;
-			const result = await page.locator("#term").evaluate((term, wanted) => {
-				const lines = (term as HTMLElement).innerText
-					.split("\n")
-					.map((l) => l.trim())
-					.filter(Boolean);
-				const walker = document.createTreeWalker(term, NodeFilter.SHOW_TEXT);
-				let node: Node | null = null;
-				for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-					if (n.textContent?.includes(wanted)) node = n;
-				}
-				const range = document.createRange();
-				if (node) range.selectNodeContents(node);
-				const line = range.getBoundingClientRect();
-				const box = term.getBoundingClientRect();
-				return {
-					last: lines.at(-1),
-					inside: !!node && line.top >= box.top && line.bottom <= box.bottom,
-					atBottom: term.scrollTop + term.clientHeight >= term.scrollHeight - 1,
-				};
-			}, text);
+			const result = await termLine(page, text);
 			expect(result.last, `last line at ${at} ms`).toBe(text);
 			expect(result.inside, `line visible at ${at} ms`).toBe(true);
 			expect(result.atBottom, `scrolled to bottom at ${at} ms`).toBe(true);

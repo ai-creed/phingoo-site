@@ -60,6 +60,15 @@ const WORKTREES: readonly Readonly<Worktree>[] = [
 	},
 ];
 
+export const statusText = (s: WtStatus) =>
+	s === "waiting" ? "waiting on you" : s;
+
+export const changedText = (s: WtStatus) =>
+	s === "ready" ? "2 changed" : "1 changed";
+
+export const termHtml = (lines: readonly string[]) =>
+	`${lines.join("\n")}\n<span class="cur"></span>`;
+
 export function initialState(): MockState {
 	return {
 		worktrees: WORKTREES.map((w) => ({ ...w, lines: [...w.lines] })),
