@@ -120,8 +120,16 @@ Download buttons link straight to each asset's `browser_download_url`. "What's n
 - Checked in this order: iPhone, iPad or Android → `mobile` (Android before anything that matches "Linux"); Windows →
   `windows`; macOS → `mac`; anything else → `other`. An iPad in desktop mode reports macOS and gets `mac`; that is
   accepted. *(my call)*
-- On Windows, the architecture comes from `navigator.userAgentData.getHighEntropyValues(["architecture", "bitness"])`:
-  `arm` → `windows-arm64`; `x86` with bitness `64` → `windows-x64`; unavailable, 32-bit or anything else → unknown.
+- On Windows, the architecture comes from `navigator.userAgentData.getHighEntropyValues(["architecture", "bitness"])`.
+  The rules apply in this order and the first match wins:
+  1. Client hints unavailable or rejected → unknown.
+  2. Bitness `32` → unknown, whatever the architecture (a 32-bit browser gets no direct download).
+  3. `arm` with bitness `64`, or with bitness empty or absent → `windows-arm64`.
+  4. `x86` with bitness `64` → `windows-x64`.
+  5. Anything else (including `x86` with bitness empty or absent) → unknown.
+
+  So `{architecture: "arm", bitness: "32"}` gives unknown, not arm64 as the mockup's inline script does; the port
+  follows this list, not the mockup.
 
 What each result shows:
 
@@ -158,7 +166,9 @@ Windows SmartScreen answer has the anchor `#windows`; the home download section'
 
 ### Privacy page
 
-Content as in `privacy.html`, with these settled facts (traced to code at phingoo v2.1.0 and ai-xavier, 2026-12-18):
+Content as in `privacy.html`, with the exceptions below. The page states only these settled facts (traced to code at
+phingoo v2.1.0 and ai-xavier, 2026-12-18) and the user controls the mockup already describes (turning off insights,
+phone notifications and typing from the phone, unpairing, running your own relay, deleting Phingoo's folders):
 - No accounts, analytics or crash reporting in the desktop or phone app.
 - Local data: settings, workspaces, review comments, the usage ledger (model and token counts read from Claude Code and
   Codex logs), insights (kept 365 days, can be turned off), pairing keys (encrypted) and the phone audit log, logs.
@@ -170,6 +180,14 @@ Content as in `privacy.html`, with these settled facts (traced to code at phingo
 - Website: Cloudflare hosting, no cookies, no analytics.
 - Company: AI-CREED COMPANY LIMITED (Công ty TNHH AI-CREED), 39/5/66 Xuan Dieu Street, Thuan Hoa Ward, Hue City,
   Vietnam, tax code 3301765054. Contact `vu.phan@ai-creed.dev`.
+
+Copy exceptions to `privacy.html` (they make promises the facts above don't cover, or contradict them):
+- Summary: drop "We don't sell or share your data." The other three summary lines stay.
+- Your choices: drop the line about keeping and deleting emails. The contact address stays.
+- Phingoo Mobile, Notifications: replace "Your notification token is sent only to your computer, inside the encrypted
+  channel." with two steps: the phone sends its notification token to the paired computer inside the encrypted
+  channel; the computer passes it to Expo's push service only to wake the phone (linking to "What leaves your
+  computer"). Wording stays one short line per step.
 
 "Last updated" comes from an `updated` date set in the privacy page's source, shown as e.g. "18 December 2026". It is set
 to the day the site goes live on phingoo.app (edited in the launch PR if the date slips) and changed only when what the
@@ -188,16 +206,33 @@ The site's Worker answers these before serving assets:
 | `ai-creed.dev/projects/ai-14all` and with trailing slash | `https://phingoo.app/` | 301 |
 | `ai-creed.dev/projects/ai-xavier` and with trailing slash | `https://phingoo.app/#mobile` | 301 |
 
-Worker routes on the ai-creed.dev zone match only those three paths (with and without a trailing slash). Nothing else on
-ai-creed.dev reaches this Worker. Query strings are dropped.
+Query strings are dropped from every redirect target: `ai-creed.dev/projects/phingoo?ref=old` → `https://phingoo.app/`.
+
+Routing. Cloudflare route patterns can't contain a query string and an exact pattern doesn't match a request that
+carries one, so a pattern must end in `*` to catch `?ref=old`. That same `*` also catches unrelated paths that share the
+prefix, such as `/projects/phingoo-tools`. The setup handles both:
+- Routes: `www.phingoo.app/*`, `phingoo.dev/*`, `www.phingoo.dev/*`, and on ai-creed.dev exactly three prefix routes,
+  `ai-creed.dev/projects/phingoo*`, `ai-creed.dev/projects/ai-14all*` and `ai-creed.dev/projects/ai-xavier*`. No other
+  ai-creed.dev path reaches this Worker.
+- The Worker decides by exact path, not by route. On an `ai-creed.dev` request it redirects only when the path, query
+  removed, is exactly one of the six listed (three paths, each with and without a trailing slash). Any other
+  ai-creed.dev request (for example `/projects/phingoo-tools` or `/projects/phingoo/notes`) is passed unchanged to the
+  ai-creed origin with `fetch(request)`, never served from this site's assets.
+- Requests on `phingoo.app` (the custom domain) go to the static assets as before.
 
 ### Rebuilds on release
 
 Site repo workflows:
 - `ci.yml` on pull requests and pushes: install, lint, format check, typecheck, unit tests, build, Playwright tests.
 - `deploy.yml` on push to `master`, on `repository_dispatch` with type `phingoo-release`, and on `workflow_dispatch`:
-  same checks, then `wrangler deploy`. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. A concurrency group
-  queues deploys (it never cancels a running one), so the last run to finish is the newest.
+  same checks, then `wrangler deploy`. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. One concurrency group
+  (`cancel-in-progress: false`) means only one deploy runs at a time and a running one is never cancelled.
+
+  Queue order alone doesn't stop stale publication: a delayed run for an older push can start after a newer one. So no
+  run deploys the commit that triggered it. Every run, whatever its trigger, checks out the current tip of `master`
+  (`ref: master`, not `github.sha`) after it has entered the concurrency group, then runs the checks, builds and deploys
+  that same checked-out revision, and logs its SHA. The release data is read from the API during that build. An older
+  run that starts late therefore deploys the newest `master` and the newest release, the same as the run before it.
 
 phingoo repo, `.github/workflows/release.yml`: the step that waits for the Windows `.exe` and the step "Publish manifest
 and downloads to ai-creed" are replaced. Under the same `if: github.event_name == 'push'`, the new steps first wait (same
@@ -210,9 +245,10 @@ POST https://api.github.com/repos/ai-creed/phingoo-site/dispatches
 {"event_type": "phingoo-release", "client_payload": {"version": "<version>"}}
 ```
 
-It uses a new secret `PHINGOO_SITE_DISPATCH_TOKEN`: a fine-grained token limited to `ai-creed/phingoo-site` with the
-repository permission GitHub requires for `repository_dispatch` (check the current GitHub docs when creating it). The
-step fails the job if the API doesn't answer 204. The site's build reads the release from the API, not from the payload;
+It uses a new secret `PHINGOO_SITE_DISPATCH_TOKEN`: a fine-grained token whose repository access is only
+`ai-creed/phingoo-site`, with the permission GitHub requires for `POST /repos/{owner}/{repo}/dispatches`: Contents read
+and write (plus the Metadata read GitHub adds). No other repository and no other permission. That token can in principle
+write to phingoo-site; the release job only uses it to send the dispatch and never clones or pushes. The step fails the job if the API doesn't answer 204. The site's build reads the release from the API, not from the payload;
 the payload is only for the run's log.
 
 Also removed from the phingoo repo: `scripts/ci/update-ai-creed-downloads.mjs` and its tests, and the
@@ -235,8 +271,10 @@ Minimal, in the ai-creed repo:
    and `www.phingoo.dev` (they only need to exist so the routes fire), then add their routes. Confirm all three zones are
    in the same Cloudflare account as the Worker. `www.ai-creed.dev` is out of scope.
 3. Merge the phingoo `release.yml` change and set `PHINGOO_SITE_DISPATCH_TOKEN`. Trigger one rebuild by hand
-   (`workflow_dispatch`) to confirm the site deploys; the next real release confirms the dispatch.
-4. Same day: merge the ai-creed change and add the three ai-creed.dev routes.
+   (`workflow_dispatch`) to confirm the site deploys; the next real release confirms the dispatch. When creating the
+   token, confirm on GitHub's "Create a repository dispatch event" docs that Contents write is still the required
+   permission.
+4. Same day: merge the ai-creed change and add the three ai-creed.dev prefix routes (see Redirects).
 5. Check the verification list below on the live domains.
 6. Submit Phingoo Mobile with `https://phingoo.app/privacy` and `https://phingoo.app/support`.
 
@@ -248,7 +286,7 @@ Minimal, in the ai-creed repo:
 | 2 | Repo | Inside phingoo repo; separate repo | Separate repo | Clearer CI/CD |
 | 3 | Hosting | GitHub Pages; Cloudflare Pages plus an edge Worker (piirax's setup); one Worker with static assets | One Worker with static assets | Domains are on Cloudflare; one deploy for pages and redirects; GitHub Pages can't redirect. Owner confirmed after learning piirax uses Pages plus an edge Worker |
 | 4 | Framework | Astro; hand-built TypeScript pages like piirax | Astro | Static output, proven on ai-creed, simple build-time data fetch |
-| 5 | How the site learns about releases | Release job pushes into site repo; site reads GitHub API at build, release job only dispatches | Build-time API + dispatch | No cross-repo write access; site owns its own build |
+| 5 | How the site learns about releases | Release job pushes into site repo; site reads GitHub API at build, release job only dispatches | Build-time API + dispatch | No cross-repo commits or clones: the release job only sends a dispatch. Its token still has Contents write, the permission GitHub requires for dispatch, but on phingoo-site only (today's deploy key writes to ai-creed). The site owns its own build |
 | 6 | Hero visual | Re-recorded video; live HTML mock | Live HTML mock | Stays sharp, loads fast, no re-recording when the UI changes |
 | 7 | Redirect mechanism | Worker routes in the site repo; Cloudflare dashboard Redirect Rules | Worker routes | Redirects live in git and deploy with the site, like piirax (my recommendation, accepted) |
 | 8 | Download links | Direct GitHub asset links; counting Worker with D1 | Direct links | Nothing extra to run; GitHub already counts downloads; keeps "no analytics" simple (my recommendation, accepted) |
@@ -274,8 +312,9 @@ Minimal, in the ai-creed repo:
    (unit test with mocked responses).
 3. The download rows show the version and link to the exact `browser_download_url` of the matching asset for the latest
    release.
-4. Platform detection gives the results in the table above for macOS, Windows with `arm`, Windows with `x86`/`64`,
-   Windows without client hints, iPhone, Android and Linux user agents (unit tests on the pure functions; Playwright with
+4. Platform detection gives the results in the table above for macOS, Windows with `arm`/`64`, Windows with `arm` and
+   absent bitness (arm64), Windows with `arm`/`32` (unknown), Windows with `x86`/`64`, Windows with `x86`/`32`
+   (unknown), Windows without client hints, iPhone, Android and Linux user agents (unit tests on the pure functions; Playwright with
    emulated user agents for at least macOS, Windows without client hints, iPhone and Linux).
 5. With JavaScript off, every download and navigation link on the home page works and the FAQ opens and closes.
 6. The hero mock loads in the payoff state (rows: feat/retry working, docs/api waiting and selected, fix/badge ready). With
@@ -286,15 +325,21 @@ Minimal, in the ai-creed repo:
 8. At 1440×900, the "Works with" row on the home page is fully inside the first screen.
 9. Every page has a unique title, a meta description, a canonical URL, Open Graph tags and the social image; the favicon
    loads.
-10. The Worker returns the status and `Location` in the redirect table for each listed source, and passes every other
-    request to the static assets (unit tests on the Worker's handler).
+10. The Worker returns the status and `Location` in the redirect table for each listed source, with and without a
+    query string (the query never appears in `Location`); passes unlisted ai-creed.dev paths that share a route prefix
+    (`/projects/phingoo-tools`, `/projects/phingoo/notes`) to the ai-creed origin, not to the assets; and passes every
+    other request to the static assets (unit tests on the Worker's handler). Route matching itself is checked live
+    (see Verification).
 11. A push to `master`, a `workflow_dispatch` and a `repository_dispatch` of type `phingoo-release` each run the deploy
-    workflow, which deploys only after all checks pass.
+    workflow, which deploys only after all checks pass. Each run checks out the current `master` tip inside the
+    concurrency group and checks, builds and deploys that one revision.
 12. The phingoo release workflow no longer clones ai-creed, sends the dispatch only on tag pushes after all three download
     assets are on the release, and fails if the dispatch isn't accepted. `update-ai-creed-downloads.mjs` is gone.
 13. Changing `mobile.ios` in `src/site.config.ts` to a URL switches the Mobile section and hero link as described, with no
     other edits.
-14. The privacy page states the facts listed under "Privacy page" and shows the `updated` date from its source.
+14. The privacy page states the facts listed under "Privacy page", applies its copy exceptions (no "sell or share" line,
+    no email-retention line, notification token described as phone → computer, then computer → Expo), makes no other
+    promise, and shows the `updated` date from its source.
 15. ESLint (with `eslint-plugin-astro`), Prettier (with `prettier-plugin-astro`) and `.editorconfig` follow the owner's baseline (tabs, double quotes, semicolons, multiline trailing
     commas, Markdown print width 120), formatting source only, and pass in CI.
 16. Tests leave no files behind.
@@ -310,8 +355,9 @@ Minimal, in the ai-creed repo:
 - After launch, on the live domains:
   - `curl -sI https://www.phingoo.app/support`, `https://phingoo.dev/`, `https://ai-creed.dev/projects/phingoo/`,
     `https://ai-creed.dev/projects/ai-14all`, `https://ai-creed.dev/projects/ai-xavier/` show the statuses and targets in
-    the redirect table; `https://ai-creed.dev/` and `https://ai-creed.dev/projects/ai-cortex/` still return 200 from
-    ai-creed.
+    the redirect table; `https://ai-creed.dev/projects/phingoo?ref=old` returns 301 to `https://phingoo.app/` with no
+    query; `https://ai-creed.dev/`, `https://ai-creed.dev/projects/ai-cortex/` and
+    `https://ai-creed.dev/projects/phingoo-tools` come from ai-creed (its page or its 404), never from phingoo.app.
   - `https://phingoo.app/privacy` and `https://phingoo.app/support` return 200.
   - `relay.phingoo.app` accepts a WebSocket connection (the address the privacy page names).
   - Each download button's target returns 302 to GitHub's file host (`curl -sI`).
