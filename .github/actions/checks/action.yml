@@ -1,0 +1,43 @@
+name: Checks
+description: Install, lint, format check, typecheck, unit tests, build and Playwright tests.
+
+inputs:
+  github-token:
+    description: Token the build uses to read the latest phingoo release from the GitHub API.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+
+    - run: pnpm lint
+      shell: bash
+
+    - run: pnpm format:check
+      shell: bash
+
+    - run: pnpm typecheck
+      shell: bash
+
+    - run: pnpm test
+      shell: bash
+
+    - run: pnpm build
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+
+    - run: pnpm exec playwright install --with-deps chromium
+      shell: bash
+
+    - run: pnpm test:e2e
+      shell: bash

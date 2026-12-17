@@ -1,0 +1,44 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  repository_dispatch:
+    types: [phingoo-release]
+  workflow_dispatch:
+
+# A delayed run must never cancel or be cancelled: each one deploys the master tip it checks out once it holds the group.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # Not the trigger commit: an older run that starts late must still deploy the newest master.
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Log what this run deploys
+        env:
+          EVENT: ${{ github.event_name }}
+          PAYLOAD_VERSION: ${{ github.event.client_payload.version }}
+        run: |
+          echo "commit: $(git rev-parse HEAD)"
+          echo "event: $EVENT"
+          echo "payload version: $PAYLOAD_VERSION"
+
+      - uses: ./.github/actions/checks
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
