@@ -37,7 +37,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   `pr-gate.yml` `node-version: "24"`).
 - Formatting: ESLint with `eslint-plugin-astro`, Prettier with `prettier-plugin-astro`, and the existing `.editorconfig`.
   Tabs, double quotes, semicolons, multiline trailing commas, Markdown print width 120. Format source only, never build
-  output (`dist/`, `.astro/`, `.e2e-dist/`, `.wrangler/`) or the mockups.
+  output (`dist/`, `.astro/`, `.wrangler/`) or the mockups.
 - TDD: write the failing test first. Pure logic (release data, platform detection, Worker redirects, and also the mobile
   state, hero view and hero mock steps) gets unit tests. Page behaviour gets Playwright tests (AGENTS.md Code).
 - Tests leave no files behind. Each Vitest and Playwright run puts its temp folders under one root that is removed at the
@@ -60,8 +60,9 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
    emulated, so a "Windows without client hints" test could quietly get `arm`. Expected: the e2e tests control the hints
    themselves. Test: Task 10 `windows without client hints sends the hero to #download`.
 4. A fixture-built site must never deploy. The e2e build uses fixture data. If it wrote to `dist/`, a deploy run would
-   publish the fixture. Expected: the e2e build writes to `.e2e-dist/` only, and `dist/` always comes from the API. Test:
-   Task 7 `e2e server builds into .e2e-dist with the fixture` and Task 13 `deploy deploys dist built by the checks`.
+   publish the fixture. Expected: the e2e build writes to `<run root>/dist`, a folder under the e2e run's temp root, and
+   `dist/` always comes from the API. Test: Task 7 `e2e server builds into the run root with the fixture` and Task 13
+   `deploy deploys dist built by the checks`.
 5. With JavaScript off, an empty hero mock would leave a 300px blank box. Expected: the payoff state is in the static
    HTML. Test: Task 9 `hero mock shows the payoff state without javascript`.
 
@@ -84,8 +85,8 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 | No horizontal scroll from 320px up; breakpoints 900 and 1080 (Pages rules; AC7) | 12 | e2e `no horizontal scroll with every details open` (4 pages × 320, 390, 901, 1080, 1440) | Tests home only; leaves details closed |
 | Hero mock: three worktrees with agents; right side shows only the selected terminal, branch and agent in bar (Hero) | 6, 9 | unit `initial state is the payoff`; e2e `top bar shows the selected worktree` | Renders all three terminals |
 | Hero mock: payoff on load, holds ~2.8s, plays answer and finish, loops, mockup timings (Hero; AC6) | 6, 10 | unit `steps keep the mockup timings`; e2e `hero mock plays and returns to the payoff` | Shortens the hold; doesn't loop |
-| Reduced motion: payoff and no animation; read once (Hero; AC6) | 10 | e2e `reduced motion keeps the payoff for 10 seconds` (DOM unchanged, CSS animations `none`) | Stops the loop but keeps the pulsing dot |
-| Terminal keeps its newest line visible (Hero) | 10 | e2e `terminal shows its newest line` (390 width) | Scrolls only on first render |
+| Reduced motion: payoff and no animation; read once (Hero; AC6) | 10 | e2e `reduced motion keeps the payoff for 10 seconds` (DOM equal to the payoff at every 100 ms tick from 0 to 10000, CSS animations `none`) | Stops the loop but keeps the pulsing dot; keeps looping so the DOM matches only at 0 and 10000 |
+| Terminal keeps its newest line visible (Hero) | 10 | e2e `terminal shows its newest line` (390 width, at 4000 and 5000 ms) | Scrolls only on first render |
 | Below 900px: agent next to branch, rows above terminal (Hero) | 9 | e2e `narrow hero shows agents beside branches` (390: `.ag-in` visible, sidebar above terminal) | — |
 | Decorative: `aria-label`, takes no focus (Hero) | 9 | e2e `hero mock is labelled and unfocusable` | Leaves a focusable link inside |
 | `?frame=still`, `?os=`, `?arch=` in dev builds only (Hero) | 10 | e2e `production ignores preview overrides`; manual check under `astro dev` (Task 10, Step 6) | Honours `?os=mac` in production |
@@ -101,13 +102,13 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 | Mobile config `{ios, android}`; null → "Coming soon to iOS and Android" + "Mobile coming soon" (Mobile) | 4 | unit `mobileView` both-null case | — |
 | Store URL set → official badge linked, label names the platform still to come or disappears (Mobile) | 4, 9 | unit `mobileView` ios/android/both; unit `index renders mobile state from site config` (four configs) | Shows both badges when only iOS is set |
 | Hero link becomes "Get Phingoo Mobile" → `#mobile` except `other` (Mobile) | 4 | unit `heroView` with store set, every result | `other` shows the link |
-| Switching is a one-line config change (Mobile; AC13) | 9 | unit `index renders mobile state from site config` (mocks only `site.config`) | Index hardcodes the pill text |
+| Switching is a one-line config change (Mobile; AC13) | 9, 10, 15 | unit `index renders mobile state from site config` (mocks only `site.config`); e2e hero expectations derived from `siteConfig`; Task 15 Step 3 one-edit run | Index hardcodes the pill text; a test pins `null` so a real store URL blocks deploy |
 | One FAQ source, one wording everywhere (FAQ) | 8 | unit `faq source`; e2e `faq questions match the source on both pages` | Home has "Which platforms?" |
 | Home shows the five "home" questions, collapsed, in the spec's order (FAQ) | 8, 9 | same e2e (exact list; none open) | Shows six; opens the first |
 | `/support` shows all, grouped as in support.html, "Does my code leave my computer?" in Your data replacing the old question (FAQ) | 8 | e2e `support groups match the mockup` (exact 4 groups and 15 questions in order) | Keeps "What does Phingoo send off my computer?" |
 | Native `<details>`/`<summary>` work without JS (FAQ; AC5) | 8, 9 | e2e `home works without javascript` (toggle) and `support faq toggles without javascript` | — |
 | `#windows` anchor; home "Windows install help" → `/support#windows` (FAQ) | 8, 9 | e2e `windows help link lands on the open SmartScreen answer` | Anchor on the group, not the question |
-| Privacy content from privacy.html stating only the listed facts plus the listed controls (Privacy; AC14) | 11 | unit `privacy page states the settled facts` (each fact) and `privacy lists are exact` | Drops the relay line; adds a promise |
+| Privacy content from privacy.html stating only the listed facts plus the listed controls (Privacy; AC14) | 11 | unit `privacy page states the settled facts` (each fact), `privacy lists are exact`, `website paragraph is exact` | Drops the relay line; keeps "If that changes, we'll update this page first" |
 | Copy exceptions: no "sell or share", no email line, two-step token flow (Privacy; AC14) | 11 | unit `privacy applies the copy exceptions` | Keeps "sent only to your computer" |
 | "Last updated" from explicit `updated` date shown as "18 December 2026" (Privacy; AC14) | 11 | unit `formats the updated date`; unit `privacy shows the updated date from source` | Uses build time |
 | Redirect table: statuses and targets (Redirects; AC10) | 5 | unit `redirects …` one test per source, both slash forms | phingoo.dev → 301 |
@@ -123,9 +124,11 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 | ai-creed.dev launch-day changes; launch order (spec) | 14 | Owner work. Runbook restates them | — |
 | AC8: at 1440×900, "Works with" row fully inside first screen | 9 | e2e `works with row is above the fold at 1440×900` | — |
 | AC15: lint and format baseline, source only, in CI | 1, 13 | unit `prettier and editorconfig follow the baseline`; unit `formatting ignores build output and mockups`; CI composite runs lint and format check | Formats `dist/` or the mockups |
-| AC16: tests leave no files behind | 1, 7 | unit `temp root is created and removed`; Task 12 Step 4 `git status --porcelain` empty after the full run | Leaves `.e2e-dist/` |
+| AC16: tests leave no files behind | 1, 7, 15 | unit `temp root is created and removed`; unit `run root is removed after success and failure`, `cleans only paths the run created`; Task 15 `git status --porcelain --ignored` identical before and after the test runs | Leaves `test-results/.last-run.json`; deletes a `.wrangler/` that existed before the run |
 | Caching: HTML not cached long (Left to builder) | 7 | e2e `html revalidates, hashed assets are immutable` | — |
-| Verification list (spec Verification) | 12, 14 | Task 12 runs the local set; runbook holds the live checks | — |
+| Verification list, local set (spec Verification) | 15 | Task 15 runs the CI set plus actionlint on the committed tree | — |
+| Preview: each page at the five widths with macOS, Windows and iPhone UAs (spec Verification) | 12 | e2e `preview: <page> at <width> as <ua>` (4 pages × 5 widths × 3 UAs, against `wrangler dev`) | Checks home only; one UA |
+| Live-domain checks (spec Verification) | 14 | Runbook holds them for the owner | — |
 
 ## Plan decisions
 
@@ -140,8 +143,12 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 3. **`run_worker_first = true`** in `[assets]`, so host redirects run even when the path names an asset (Review Focus 2).
 4. **Test data:** `getRelease()` reads `PHINGOO_RELEASE_FIXTURE` (a JSON file path) when set, otherwise the API. Only
    Vitest and the Playwright web server set it. The fixture is the real v2.1.0 API answer, trimmed to the fields used,
-   with all 11 assets. Playwright builds into `.e2e-dist/` and serves it with
-   `wrangler dev --assets .e2e-dist --port 8788`, so the e2e tests exercise the real Worker and asset settings.
+   with every asset that endpoint returns (10 at review time).
+   - The fixture is captured from `GET /repos/ai-creed/phingoo/releases/tags/v2.1.0`, so it doesn't change when a newer
+     release ships.
+   - `pnpm test:e2e` runs `scripts/run-e2e.mjs`. The script creates the run root before Playwright starts.
+   - The Playwright web server builds into `<run root>/dist` and serves it with
+     `wrangler dev --assets <run root>/dist --port 8788`, so the e2e tests exercise the real Worker and asset settings.
 5. **Request retry:** three attempts, a 10-second timeout each (`AbortSignal.timeout(10_000)`), waiting 1s then 2s. The
    last failure throws. A 404 or 5xx counts as a failure. Only network errors and 5xx are retried.
 6. **FAQ wording where the mockups differ:** one source.
@@ -198,6 +205,19 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     copied from the spec. The plan builds no code for those.
 19. **Toolchain:** `.nvmrc` holds `24`, `engines.node` is `>=24`, `packageManager` is `pnpm@10.33.0`, Astro `^6`,
     Wrangler `^4`, `compatibility_date = "2026-12-01"`.
+20. **E2E run root:** `scripts/run-e2e.mjs` owns the run's files, because Playwright starts `webServer` before
+    `globalSetup` runs.
+    - Before starting, it records which of `.wrangler/`, `.astro/`, `test-results/` and `playwright-report/` already
+      exist.
+    - It calls `createTempRoot("pgs-e2e")`, which sets `TMPDIR`, and exports the root as `PGS_E2E_ROOT`.
+    - It spawns `playwright test`, forwarding arguments, with `outputDir` under the root. That is also where
+      `.last-run.json` goes. The reporter is `list`, so no HTML report is written.
+    - In a `finally` (also on SIGINT and SIGTERM), it removes the root and only those four paths that did not exist
+      before the run. Then it exits with Playwright's code.
+21. **Privacy website paragraph:** "phingoo.app is hosted on Cloudflare. The site sets no cookies and runs no analytics."
+    The spec's fact (Cloudflare hosting, no cookies, no analytics) is all it says. The mockup's IP-processing clause and
+    its advance-notice promise ("If that changes, we'll update this page first") are not listed facts, so they are
+    dropped under the spec's "states only these settled facts".
 
 ---
 
@@ -206,13 +226,13 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 **Files:**
 - Create: `package.json`, `pnpm-lock.yaml`, `.nvmrc`, `astro.config.mjs`, `tsconfig.json`, `eslint.config.mjs`,
   `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`, `tests/support/temp-root.ts`, `src/env.d.ts`
-- Modify: `.gitignore` (add `.e2e-dist/`), `README.md` (commands)
+- Modify: `README.md` (commands)
 - Test: `tests/unit/toolchain.test.ts`, `tests/unit/temp-root.test.ts`, `tests/unit/formatting.test.ts`
 
 **Interfaces:**
 - Produces: scripts `dev`, `build` (`astro build`), `preview`, `lint` (`eslint .`), `format` (`prettier -w .`),
   `format:check` (`prettier -c .`), `typecheck` (`astro check`), `test` (`vitest run`), `test:e2e`
-  (`playwright test`).
+  (`node scripts/run-e2e.mjs`, added in Task 7).
 - Produces: `tests/support/temp-root.ts`: `export function createTempRoot(prefix: string): () => void`. It makes
   `/tmp/<prefix>-XXXXXX` (`os.tmpdir()` on Windows), points `TMPDIR` (plus `TEMP` and `TMP` on Windows) at it, and
   returns a teardown that restores the variables and removes the folder. Same shape as piirax's `vitest.temp-dir.ts`.
@@ -220,6 +240,12 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   `globalSetup` to a file that calls `createTempRoot("pgs-unit")`, and sets
   `env.PHINGOO_RELEASE_FIXTURE = "tests/fixtures/release-v2.1.0.json"`.
 
+- [ ] **Step 0: Bootstrap the test runner**
+  - Create `package.json` with `packageManager`, `"type": "module"`, the `test` script and dev dependencies `vitest`,
+    `prettier`, `prettier-plugin-astro` and `typescript`.
+  - Create a bare `vitest.config.ts` that includes `tests/unit/**/*.test.ts`.
+  - Run `pnpm install`.
+  - Run `pnpm test`: it reports "No test files found". The runner works, so the next step's run reaches the tests.
 - [ ] **Step 1: Write the failing tests**
   - `toolchain pins match phingoo`: `package.json.packageManager === "pnpm@10.33.0"`, `.nvmrc` trimmed is `"24"`, and
     `astro.config.mjs` exports `output: "static"`, `build.format: "file"`, `trailingSlash: "never"` and
@@ -231,17 +257,18 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     `semi: true`, `trailingComma: "all"`, plugins include `prettier-plugin-astro`, and an override for `*.md` has
     `printWidth: 120`.
   - `formatting ignores build output and mockups`: `prettier.getFileInfo(p, { ignorePath: ".prettierignore" })` gives
-    `ignored: true` for `dist/index.html`, `.astro/x.ts`, `.e2e-dist/index.html`, `.wrangler/x.js` and
+    `ignored: true` for `dist/index.html`, `.astro/x.ts`, `.wrangler/x.js`, `test-results/x` and
     `docs/design/mockups/index.html`, and `ignored: false` for `src/pages/index.astro` and
     `docs/specs/2026-12-18-phingoo-app-site-design.md`. Assert the same ignore list in the `ignores` of
     `eslint.config.mjs`.
-- [ ] **Step 2: Run `pnpm test` and see them fail** (missing files).
+- [ ] **Step 2: Run `pnpm test` and see them fail.** The tests are found and fail on missing files and config.
 - [ ] **Step 3: Create the scaffold**
-  - Dev dependencies: `astro`, `@astrojs/check`, `typescript`, `vitest`, `@playwright/test`, `eslint`,
+  - Add dev dependencies `astro`, `@astrojs/check`, `typescript`, `vitest`, `@playwright/test`, `eslint`,
     `eslint-plugin-astro`, `typescript-eslint`, `prettier`, `prettier-plugin-astro`, `wrangler`, `yaml`.
   - `eslint.config.mjs`: `typescript-eslint` recommended plus `astro.configs.recommended`.
-  - `.prettierignore`: `dist`, `.astro`, `.e2e-dist`, `.wrangler`, `docs/design/mockups`, `pnpm-lock.yaml`,
-    `public/**/*.png`.
+  - `.prettierignore`: `dist`, `.astro`, `.wrangler`, `test-results`, `playwright-report`, `docs/design/mockups`,
+    `pnpm-lock.yaml`, `public/**/*.png`.
+  - Switch `vitest.config.ts` to `getViteConfig` with the global setup and env above.
   - Run `pnpm format` once and commit the formatting of the existing Markdown (the spec, AGENTS.md, README.md).
 - [ ] **Step 4: Run `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and see them pass**
 - [ ] **Step 5: Commit** `chore: scaffold astro site with lint, format and test tooling`
@@ -270,8 +297,12 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - `windows-arm64`: "Windows arm64" / "Zip · updates manually".
 
 - [ ] **Step 1: Write the failing tests**
-  - Fixture: the live `GET /repos/ai-creed/phingoo/releases/latest` answer for v2.1.0 (`tag_name`, `published_at`,
-    `html_url`, and `assets[].name` / `browser_download_url` for all 11 assets).
+  - Fixture: capture `GET https://api.github.com/repos/ai-creed/phingoo/releases/tags/v2.1.0`. Keep `tag_name`,
+    `published_at`, `html_url`, and `name` / `browser_download_url` for every asset it returns. Don't add or invent
+    any.
+  - `fixture holds the required files and the decoys`: the fixture's asset names include `phingoo-2.1.0-universal.dmg`,
+    `phingoo-2.1.0-x64-Setup.exe`, `phingoo-2.1.0-arm64-win.zip`, `phingoo-2.1.0-x64-Setup.exe.blockmap`,
+    `phingoo-2.1.0-arm64.dmg`, `phingoo-2.1.0-universal-mac.zip` and `phingoo-2.1.0-x64-win.zip`.
   - `parses the v2.1.0 release`: `version === "2.1.0"`, `publishedAt === "2026-12-14T16:52:11Z"`,
     `htmlUrl === "https://github.com/ai-creed/phingoo/releases/tag/v2.1.0"`, and the three `os` / `detail` pairs above.
   - `picks exact asset names among decoys`: the URLs are
@@ -385,7 +416,10 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - other → `"See downloads"`, `"#download"`, `[V, W]`, `null`.
   - `heroView with a store set`: the same six cases with mobileLink "Get Phingoo Mobile". Every non-`other` result ends
     with `["Get Phingoo Mobile","#mobile"]`. `other` has no mobile link.
-  - `site config ships with no store urls`: `siteConfig.mobile` deep-equals `{ ios: null, android: null }`.
+  - All `mobileView` and `heroView` cases use controlled inputs. No test pins `siteConfig.mobile` to `null`, so setting
+    a store URL never breaks a test (AC13).
+  - `site config has the mobile shape`: `siteConfig.mobile` has exactly the keys `ios` and `android`. Each is `null` or
+    an `https:` URL.
 - [ ] **Step 2: Run them and see them fail**
 - [ ] **Step 3: Implement `siteConfig`, `mobileView` and `heroView`**
 - [ ] **Step 4: Run them and see them pass**
@@ -481,6 +515,7 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 
 **Files:**
 - Create:
+  - `scripts/run-e2e.mjs`.
   - `src/styles/tokens.css`: `:root` tokens from the index mockup, plus `@font-face` for Meslo.
   - `src/styles/base.css`: the mockup's `site.css` rules, minus `.confirm`.
   - `src/assets/fonts/meslo-lg-m-dz-powerline-regular.ttf`, copied from phingoo `src/assets/fonts/`.
@@ -491,8 +526,10 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - `public/phingoo-mark-light.png`, `public/favicon-light.png`, `public/favicon-dark.png`,
     `public/apple-touch-icon.png`, `public/og.png`, `public/_headers`.
   - `scripts/make-og.mjs`.
-  - `playwright.config.ts`, `tests/e2e/global-setup.ts`.
-- Test: `tests/e2e/layout.spec.ts`, `tests/unit/assets.test.ts`, `tests/unit/playwright-config.test.ts`
+  - `playwright.config.ts`.
+- Modify: `package.json` (`test:e2e` → `node scripts/run-e2e.mjs`)
+- Test: `tests/e2e/layout.spec.ts`, `tests/unit/assets.test.ts`, `tests/unit/playwright-config.test.ts`,
+  `tests/unit/run-e2e.test.ts`
 
 **Interfaces:**
 - Produces: `Base.astro` props `{ title: string; description: string; path: "/" | "/support" | "/privacy" | "/404";
@@ -512,16 +549,30 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - Help: GitHub, Support `/support`, Privacy `/privacy`.
   - Company: ai-creed `https://ai-creed.dev`.
   - Bottom row: "© 2026 ai-creed", "phingoo.app".
-- `playwright.config.ts`:
-  - `webServer.command` is
-    `PHINGOO_RELEASE_FIXTURE=tests/fixtures/release-v2.1.0.json astro build --outDir .e2e-dist && wrangler dev --assets .e2e-dist --port 8788 --persist-to $TMPDIR/wr`.
-  - `baseURL` is `http://localhost:8788`. Only the `chromium` project runs (headless shell, no `channel`).
-  - `globalSetup` calls `createTempRoot("pgs-e2e")`. Its teardown also removes `.e2e-dist/` and `.wrangler/`.
+- `scripts/run-e2e.mjs` (Plan decision 20) exports two helpers for unit tests:
+  - `withRunRoot(fn: (root: string) => Promise<number>): Promise<number>`.
+  - `cleanupCreated(paths: string[], existedBefore: Set<string>): void`.
+- `playwright.config.ts` reads `const root = process.env.PGS_E2E_ROOT` and throws if it is unset (run through
+  `pnpm test:e2e`):
+  - `outputDir` is `${root}/out`. The reporter is `list`.
+  - `webServer.command` is `astro build --outDir ${root}/dist && wrangler dev --assets ${root}/dist --port 8788 --persist-to ${root}/wr`.
+  - `webServer.env` is `{ PHINGOO_RELEASE_FIXTURE: "tests/fixtures/release-v2.1.0.json", TMPDIR: root }`.
+  - `baseURL` is `http://localhost:8788`. Only the `chromium` project runs (headless shell, no `channel`). There is no
+    `globalSetup`.
 
 - [ ] **Step 1: Write the failing tests**
-  - `e2e server builds into .e2e-dist with the fixture` (unit, imports `playwright.config.ts`): the command sets
-    `PHINGOO_RELEASE_FIXTURE`, contains `--outDir .e2e-dist` and `--assets .e2e-dist`, and never mentions `dist ` or
-    `./dist`.
+  - `e2e server builds into the run root with the fixture` (unit). Set `PGS_E2E_ROOT=/tmp/pgs-x`, then import
+    `playwright.config.ts` and split `webServer.command` into arguments.
+    - The value after `--outDir` is exactly `/tmp/pgs-x/dist`.
+    - The value after `--assets` is exactly `/tmp/pgs-x/dist`.
+    - `webServer.env.PHINGOO_RELEASE_FIXTURE` is `tests/fixtures/release-v2.1.0.json`.
+    - `outputDir` is `/tmp/pgs-x/out`.
+    - With `PGS_E2E_ROOT` unset, importing the config throws.
+  - `run root is removed after success and failure` (unit): `withRunRoot` with an `fn` that writes a file and resolves
+    `0` returns `0`, and the root is gone afterwards. With an `fn` that throws, it rethrows and the root is also gone.
+    `TMPDIR` is restored in both cases.
+  - `cleans only paths the run created` (unit, in a temp folder): `a` existed before and `b` was created by the run.
+    `cleanupCreated(["a","b"], new Set(["a"]))` removes `b` and keeps `a`.
   - `og image is 1200×630`: read the PNG IHDR width and height from `public/og.png`.
   - `only meslo is self-hosted`: the only font files (`.ttf`, `.otf`, `.woff`, `.woff2`) under `src/` and `public/`
     are `src/assets/fonts/meslo-lg-m-dz-powerline-regular.ttf`. `tokens.css` sets `--font-ui` to `"SF Mono",
@@ -684,16 +735,18 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
 
 - [ ] **Step 1: Write the failing tests** (every test stubs `navigator.userAgentData` with `page.addInitScript`: to
   `undefined`, or to a fake whose `getHighEntropyValues` resolves the given hints)
+  - In this file, `MOBILE` is `mobileView(siteConfig.mobile).heroLink.text`, imported from `src/`. Expectations below
+    that say "Mobile coming soon" use `MOBILE`, so a store URL in the config needs no test edit (AC13).
   - `macos sees the mac download`: UA macOS → `#dl-label` "Download for macOS", href = the fixture mac URL, `#meta`
-    `["v2.1.0","What's new","Windows","Mobile coming soon"]`, and only `.row[data-os=mac]` has `.hl` with "Your
+    `["v2.1.0","What's new","Windows",MOBILE]`, and only `.row[data-os=mac]` has `.hl` with "Your
     platform" visible.
   - `windows without client hints sends the hero to #download`: UA Windows, `userAgentData` undefined → "Download for
-    Windows", `#download`, links `[…,"macOS","Mobile coming soon"]`, no `.row.hl`.
+    Windows", `#download`, links `[…,"macOS",MOBILE]`, no `.row.hl`.
   - `windows arm with 64-bit hints marks the arm64 row`: hints `{architecture:"arm",bitness:"64"}` → href = the arm64
     URL, only `windows-arm64` is `.hl`.
   - `windows x86 with 32-bit hints stays on #download`: hints `{x86,"32"}` → `#download`, no `.hl`.
   - `iphone sees desktop downloads`: iPhone UA → "Desktop downloads", `#download`,
-    `["v2.1.0","What's new","Mobile coming soon"]`, no `.hl`.
+    `["v2.1.0","What's new",MOBILE]`, no `.hl`.
   - `linux sees all downloads`: Linux UA → "See downloads", `#download`, `["v2.1.0","What's new"]`, no `.hl`.
   - `production ignores preview overrides`: Linux UA, `/?os=mac&arch=x64&frame=still` → "See downloads". With
     `page.clock`, the mock still changes by 6000 ms.
@@ -705,10 +758,14 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - feat/retry is `ready` at some tick ≤ 10000.
     - After that, the payoff (`["working","waiting","ready"]`, selected 1) is seen again at some tick ≤ 15000.
   - `reduced motion keeps the payoff for 10 seconds`: `emulateMedia({ reducedMotion: "reduce" })` and the clock.
-    `#tree` and `#term` innerHTML at 10000 ms equal those at 0, and the computed `animation-name` of `.wt .dot` and
-    `.cur` is `none`.
-  - `terminal shows its newest line` (390×844): after 4000 ms, `scrollTop + clientHeight >= scrollHeight - 1` on
-    `#term`, and the last line "Editing docs/api.md" is inside the visible box.
+    - Record `#tree` and `#term` innerHTML at 0.
+    - Advance in 100 ms ticks to 10000 ms. At every tick, both equal the recorded payoff.
+    - The computed `animation-name` of `.wt[data-s=working] .dot` and `.cur` is `none`.
+  - `terminal shows its newest line` (390×844, normal motion, clock). The mockup's steps add "Using fetch. Writing
+    docs/api.md" at 3900 ms and "Editing docs/api.md" at 4900 ms.
+    - At 4000 ms, the last line of `#term` is "Using fetch. Writing docs/api.md". Its box is inside `#term`'s visible
+      box, and `scrollTop + clientHeight >= scrollHeight - 1`.
+    - At 5000 ms, the same checks pass for "Editing docs/api.md".
 - [ ] **Step 2: Run them and see them fail**
 - [ ] **Step 3: Implement both client modules and wire them in through Astro `<script>` tags (bundled, no inline
   JSON parsing beyond `#hero-data`)**
@@ -733,8 +790,10 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   - `formats the updated date`: `formatUpdated("2026-12-18") === "18 December 2026"` and
     `formatUpdated("2027-01-05") === "5 January 2027"`.
   - `privacy shows the updated date from source`:
-    - The lede reads "For Phingoo, Phingoo Mobile and this website. Last updated 18 December 2026".
-    - With `vi.mock` setting `PRIVACY_UPDATED` to `"2027-03-02"`, it reads "… 2 March 2027".
+    - `PRIVACY_UPDATED` matches `/^\d{4}-\d{2}-\d{2}$/`.
+    - Unmocked, the lede reads exactly "For Phingoo, Phingoo Mobile and this website. Last updated " +
+      `formatUpdated(PRIVACY_UPDATED)`. A slipped launch date then needs only the source edit.
+    - With `vi.mock` setting `PRIVACY_UPDATED` to `"2027-03-02"`, it reads "… Last updated 2 March 2027".
   - `privacy lists are exact`:
     - The summary `li` texts are exactly `["No accounts, no analytics, no crash reports.","What Phingoo records stays
       on your computer.","Your phone and computer talk over an end-to-end encrypted channel."]`.
@@ -743,7 +802,8 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - The Phingoo Mobile `li` count is 5. The Notifications item equals Plan decision 15's text, and its link targets
       `#sent`.
   - `privacy applies the copy exceptions`: the page text contains none of "sell or share", "If you email us", "sent
-    only to your computer", "microphone", "Mockup draft".
+    only to your computer", "microphone", "Mockup draft", "If that changes".
+  - `website paragraph is exact`: the `#site` section's paragraph text is exactly Plan decision 21's text.
   - `privacy states the settled facts` (one assertion per spec bullet):
     - "No accounts, no analytics, no crash reports".
     - The local table rows "Settings and workspaces", "Usage", "Insights" (with "365 days" and "turn insights off"),
@@ -753,41 +813,43 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
     - "relay.phingoo.app", "keeps nothing on disk", "only in memory".
     - "doesn't route or read that traffic".
     - "Camera" and "Notifications" in Permissions.
-    - "hosted on Cloudflare", "no cookies", "no analytics".
+    - "hosted on Cloudflare", "no cookies", "no analytics" (in `#site`).
     - "AI-CREED COMPANY LIMITED", "Công ty TNHH AI-CREED", "39/5/66 Xuan Dieu Street, Thuan Hoa Ward, Hue City,
       Vietnam", "3301765054".
     - `mailto:vu.phan@ai-creed.dev`.
   - `privacy toc`: 8 links in the mockup's order, each targeting an existing section id.
 - [ ] **Step 2: Run them and see them fail**
 - [ ] **Step 3: Port privacy.html into `privacy.astro`**
-  - Apply the three exceptions and Plan decision 15.
+  - Apply the three exceptions and Plan decisions 15 and 21.
   - Drop `.draft` and the DATE tag.
   - Rewrite links: `support.html#data` → `/support#data`.
 - [ ] **Step 4: Run them and see them pass**
 - [ ] **Step 5: Commit** `feat: add the privacy page with its explicit updated date`
 
-### Task 12: Responsive check, visual review and full local run
+### Task 12: Responsive and preview check, visual review
 
 **Files:**
 - Test: `tests/e2e/responsive.spec.ts`
 
-- [ ] **Step 1: Write the test** `no horizontal scroll with every details open`
-  - Pages `/`, `/support`, `/privacy`, `/no-such-page` × widths 320, 390, 901, 1080, 1440 (height 900), with
-    `reducedMotion: "reduce"`.
-  - Set `open` on every `<details>`, then assert `document.documentElement.scrollWidth <= window.innerWidth`.
-  - That is 20 cases, generated in a loop, each with its own test title.
-- [ ] **Step 2: Run it. Fix any overflow in the CSS (not in the test) until all 20 pass**
+- [ ] **Step 1: Write the tests**
+  - `preview: <page> at <width> as <ua>`. This is the spec's Verification preview, run against `wrangler dev`.
+    - Pages: `/`, `/support`, `/privacy`, `/no-such-page`.
+    - Widths: 320, 390, 901, 1080, 1440 (height 900).
+    - User agents: macOS, Windows and iPhone, the same strings as Task 10. `userAgentData` is stubbed to `undefined`.
+    - Each case expects a response status of 200 (404 for `/no-such-page`) and no console errors.
+    - Each case sets `open` on every `<details>` (`no horizontal scroll with every details open`, AC7), then asserts
+      `document.documentElement.scrollWidth <= window.innerWidth`.
+    - That is 60 cases, generated in a loop, each with its own title. `reducedMotion: "reduce"`.
+- [ ] **Step 2: Run them. Fix any overflow or error in the site (not in the test) until all 60 pass**
 - [ ] **Step 3: Visual review (AC1)**
   - A throwaway script in the session scratchpad (not the repo) uses Playwright chromium to screenshot `/`,
-    `/support` and `/privacy` at 390 and 1440 full-page, from the `.e2e-dist` server with `reducedMotion: "reduce"`.
+    `/support` and `/privacy` at 390 and 1440 full-page, from a `pnpm test:e2e`-style server (run root build, `wrangler dev`) with `reducedMotion: "reduce"`.
+  - Repeat the 390 shots with the iPhone UA and the 1440 shots with the macOS and Windows UAs.
   - Compare each side by side with `docs/design/mockups/home*.png`, `support*.png` and `privacy*.png`.
   - Fix differences other than the spec's listed changes (no markers, FAQ wording, privacy exceptions, real version).
   - Also review the 404 page against the site's look.
-- [ ] **Step 4: Full local run**
-  - `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && actionlint` all
-    pass.
-  - Then `git status --porcelain` prints nothing, and `.e2e-dist/` does not exist (AC16).
-- [ ] **Step 5: Commit** `test: check every page for horizontal scroll`
+- [ ] **Step 4: Run `pnpm test:e2e` and see it pass**
+- [ ] **Step 5: Commit** `test: preview every page at five widths and three user agents`
 
 ### Task 13: CI and deploy workflows
 
@@ -881,3 +943,23 @@ assets (Wrangler 4), pnpm 10.33.0, Node 24, ESLint (`eslint-plugin-astro`, `type
   (`src/content/privacy.ts`), and a link to the runbook.
 - [ ] **Step 3: Run `pnpm format:check` and see it pass**
 - [ ] **Step 4: Commit** `docs: add the owner launch runbook and update the readme`
+
+### Task 15: Final verification on the committed tree
+
+**Files:** none changed (a failure is fixed in the task that owns the code and committed there).
+
+- [ ] **Step 1: Start from a committed tree.** `git status --porcelain` prints nothing. Save the output of
+  `git status --porcelain --ignored | grep -v '^!! node_modules/'` as `before` (in the session scratchpad).
+- [ ] **Step 2: Run the CI set plus workflow validation.** All of these exit 0, with the workflows from Task 13 present:
+  `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e && actionlint`.
+- [ ] **Step 3: One-edit mobile switch (AC13)**
+  - Set only `mobile.ios` in `src/site.config.ts` to `https://apps.apple.com/app/id0000000000`.
+  - Run `pnpm test && pnpm build && pnpm test:e2e`. All pass.
+  - The built `dist/index.html` has the App Store badge linked to that URL, the pill "Coming soon to Android", and
+    `#hero-data` heroLink "Get Phingoo Mobile".
+  - Restore with `git checkout src/site.config.ts`.
+- [ ] **Step 4: Check for leftovers (AC16).** Run the same `git status --porcelain --ignored | grep -v '^!! node_modules/'`
+  as `after`. `after` equals `before`, apart from `dist/`, which `pnpm build` makes by design. Also check: no
+  `test-results/` or `playwright-report/` that wasn't in `before`, and no `/tmp/pgs-*` folders left (`ls -d /tmp/pgs-*`
+  finds nothing).
+- [ ] **Step 5: Final state.** `git status --porcelain` prints nothing. Report the commands and their results.
