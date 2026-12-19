@@ -50,6 +50,8 @@ function navLinks(url: string): [string, string][] {
 function footerLinks(url: string): [string, string][] {
 	return [
 		["Phingoo", "/"],
+		["Phu Nguyen", "https://github.com/PhuND97"],
+		["Joey Nguyen", "https://linkedin.com/in/joeynguyen311"],
 		["Source available · FSL-1.1-ALv2", LICENSE],
 		["Download", section(url, "download")],
 		["Mobile", section(url, "mobile")],

@@ -7,6 +7,10 @@ interface Props {
 }
 
 const { home, current } = Astro.props;
+const HELPERS = {
+	phu: "https://github.com/PhuND97",
+	joey: "https://linkedin.com/in/joeynguyen311",
+};
 const section = (id: string) => (home ? `#${id}` : `/#${id}`);
 const currentPage = (page: "support" | "privacy") =>
 	current === page ? "page" : undefined;
@@ -21,6 +25,10 @@ const currentPage = (page: "support" | "privacy") =>
 			</a>
 			<p class="made">
 				Made by ai-creed
+				<br />
+				<!-- One line on purpose: a wrapped link renders a trailing space inside its underline. -->
+				<!-- prettier-ignore -->
+				<span>With help from <a class="lnk" href={HELPERS.phu}>Phu Nguyen</a> and <a class="lnk" href={HELPERS.joey}>Joey Nguyen</a></span>
 				<br />
 				<a
 					class="lnk"
